@@ -14,6 +14,10 @@ skills/pixar-cinematic-prompts/
 └── references/
 ```
 
+## AI Cinema Studio
+
+`studio/` papkasida ssenariydan tayyor 9:16 reelgacha bo'lgan liniya bor (ElevenLabs ovozi + FFmpeg montaj). Qarang: [studio/README.md](studio/README.md).
+
 Compatible with agents that support the Agent Skills / SKILL.md format.
 
 Created 2026-11-17.

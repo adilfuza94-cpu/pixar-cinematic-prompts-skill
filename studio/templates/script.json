@@ -1,0 +1,21 @@
+{
+  "title": "Namuna reel",
+  "character": "young Uzbek mother in a soft beige hijab, warm brown eyes, gentle smile, with her 4-year-old son with short dark hair",
+  "style_extra": "cozy Tashkent home interior",
+  "voice": {
+    "voice_id": "ELEVENLABS_VOICE_ID_NI_SHU_YERGA_YOZING",
+    "model": "eleven_v3",
+    "settings": { "stability": 0.5, "similarity_boost": 0.8 }
+  },
+  "scenes": [
+    { "role": "hook", "duration": 5, "voiceover": "Bolangiz kechasi tez-tez uyg'onadimi?",
+      "visual": "close-up of the mother looking worriedly at her sleeping son at night, soft lamp glow",
+      "motion": "very slow push-in" },
+    { "role": "problem", "duration": 6, "voiceover": "Ko'p ota-onalar buni oddiy hol deb o'ylaydi.",
+      "visual": "mother sitting on the edge of the bed in the evening, thoughtful",
+      "motion": "gentle dolly to the right" },
+    { "role": "cta", "duration": 5, "voiceover": "Batafsil ma'lumot uchun obuna bo'ling.",
+      "visual": "mother and son smiling together at golden hour by the window",
+      "motion": "slow pull-back" }
+  ]
+}

@@ -1,0 +1,6 @@
+studio/.env
+studio/projects/*/output/
+studio/projects/*/voice/
+studio/projects/*/images/
+studio/projects/*/clips/
+__pycache__/
