@@ -18,6 +18,10 @@ skills/pixar-cinematic-prompts/
 
 `studio/` papkasida ssenariydan tayyor 9:16 reelgacha bo'lgan liniya bor (ElevenLabs ovozi + FFmpeg montaj). Qarang: [studio/README.md](studio/README.md).
 
+## Remotion Reels
+
+`reels/` papkasida 15 soniyalik oʻzbekcha motivatsion Reels (Remotion, 1080x1920, 30 fps, ovoz + subtitr + FFmpeg export). Qarang: [reels/README.md](reels/README.md).
+
 Compatible with agents that support the Agent Skills / SKILL.md format.
 
 Created 2026-11-17.
