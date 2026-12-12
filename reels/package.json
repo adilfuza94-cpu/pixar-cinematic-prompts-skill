@@ -1,0 +1,23 @@
+{
+  "name": "uz-reels-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Oʻzbekcha 15 soniyalik motivatsion Reels (1080x1920, 30 fps) — Remotion",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render MotivationReel out/reel.mp4",
+    "render:stickman": "remotion render StickmanLesson out/stickman.mp4",
+    "export": "bash scripts/export.sh MotivationReel",
+    "export:stickman": "bash scripts/export.sh StickmanLesson"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "typescript": "^5.6.3"
+  }
+}
