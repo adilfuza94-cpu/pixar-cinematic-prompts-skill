@@ -1,4 +1,5 @@
 import { Episode } from "./episode";
+import { DROP_LANDS, DROP_STORY, SKY_DROP } from "./stories/drop";
 
 // ── 0-qism: "Bir qadam — yangi dunyo" (motivatsion, musiqa bilan, ovozsiz) ──
 export const LESSON: Episode = {
@@ -79,4 +80,72 @@ export const ISLOM_01: Episode = {
     ctaAt: 1.1, // ovoz "Bismilloh" deganda
     subAt: 4.3, // "Bu videoni ... yuboring"
   },
+};
+
+// ── Islomiy seriya, 2-qism: "Doimiy amal" (hikoya: Tomchi toshni teshadi) ──
+// Hadis: «أحب الأعمال إلى الله أدومها وإن قل» — Imom Buxoriy va Imom Muslim rivoyati.
+export const ISLOM_02: Episode = {
+  story: DROP_STORY,
+  phases: [0, 8.6, 15.4, 23.6, 34.0, 45.5],
+  voices: [
+    { file: "islom/ep02/v1.mp3", at: 0.4 },
+    { file: "islom/ep02/v2.mp3", at: 9.0 },
+    { file: "islom/ep02/v3.mp3", at: 16.2 },
+    { file: "islom/ep02/v4.mp3", at: 23.4 },
+    { file: "islom/ep02/v5.mp3", at: 35.0 },
+  ],
+  subtitles: [
+    { from: 0.48, to: 3.6, text: "Koʻpchilik hayotini bir kunda oʻzgartirmoqchi boʻladi." },
+    { from: 3.64, to: 6.3, text: "Bor kuchini yigʻib… bir marta uradi." },
+    { from: 9.08, to: 11.56, text: "Natija boʻlmasa — taslim boʻladi." },
+    { from: 11.8, to: 14.6, text: "Ammo qarang… bitta kichkina tomchi." },
+    { from: 16.28, to: 17.72, text: "Tomchi kuchsiz." },
+    { from: 17.76, to: 19.48, text: "Lekin u har kuni tushadi." },
+    { from: 19.6, to: 22.7, text: "Bugun ham, ertaga ham… toʻxtamasdan." },
+    { from: 23.48, to: 25.8, text: "Va bir kun tomchi toshni teshadi." },
+    { from: 26.04, to: 28.84, text: "Paygʻambarimiz (s.a.v.) aytganlar:" },
+    { from: 29.08, to: 33.6, text: "«Allohga eng suyukli amal — oz boʻlsa ham, doimiy qilinganidir.»", note: "Imom Buxoriy va Imom Muslim rivoyati" },
+  ],
+  ambience: { file: "islom/wind.mp3", volume: 0.3 },
+  fx: true,
+  sfx: [
+    { file: "sfx/step.mp3", storyFrame: 32, lead: 0.9, volume: 0.45 },
+    { file: "sfx/step.mp3", storyFrame: 60, lead: 0.9, volume: 0.45 },
+    { file: "sfx/clang.mp3", storyFrame: 96, lead: 0.28, volume: 0.75 }, // bolgʻa zarbi
+    { file: "stickman/thud.mp3", storyFrame: 165, lead: 0.56, volume: 0.4 }, // bolgʻa tushadi
+    { file: "sfx/step.mp3", storyFrame: 200, lead: 0.9, volume: 0.4 },
+    { file: "sfx/drip.mp3", storyFrame: SKY_DROP.land, lead: 0.29, volume: 0.9 }, // birinchi tomchi
+    { file: "sfx/impact.mp3", storyFrame: 386, lead: 0.09, volume: 0.55 }, // qaror qadami
+    { file: "sfx/step.mp3", storyFrame: 414, lead: 0.9, volume: 0.4 },
+    ...DROP_LANDS.map((l) => ({ file: "sfx/drip.mp3", storyFrame: l, lead: 0.29, volume: 0.5 })),
+    { file: "stickman/burst.mp3", storyFrame: 600, lead: 0.25, volume: 0.55 },
+    { file: "sfx/shimmer.mp3", at: 34.15, lead: 0.17, volume: 0.5 },
+    { file: "sfx/pop.mp3", at: 35.3, lead: 0, volume: 0.6 },
+    { file: "sfx/pop.mp3", at: 37.32, lead: 0, volume: 0.35 },
+    { file: "sfx/pop.mp3", at: 38.68, lead: 0, volume: 0.35 },
+    { file: "sfx/pop.mp3", at: 40.28, lead: 0, volume: 0.35 },
+  ],
+  heartbeat: { file: "sfx/heartbeat.mp3", at: 10.6, until: 13.3, volume: 0.5, beats: [0.01, 0.89, 1.9, 2.86, 3.57, 4.42] },
+  final: {
+    arabic: ["أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ", "أَدْوَمُهَا وَإِنْ قَلَّ"],
+    translation: "Allohga eng suyukli amal — oz boʻlsa ham, doimiy qilinganidir.",
+    source: "Imom Buxoriy va Imom Muslim rivoyati",
+    chips: [
+      { text: "2 rakat namoz", at: 3.32 },
+      { text: "1 sahifa Qurʼon", at: 4.68 },
+      { text: "1 zikr", at: 6.28 },
+    ],
+    cta: "Bugun bitta kichik amal tanlang",
+    ctaSub: "…va uni har kuni qiling",
+    hint: "Birga qiladigan doʻstingizga yuboring",
+    ctaAt: 1.3,
+    subAt: 7.4,
+  },
+};
+
+// Barcha qismlar (ID -> Episode). Remotion props JSON boʻlgani uchun komponentga faqat ID uzatiladi.
+export const EPISODES: Record<string, Episode> = {
+  StickmanLesson: LESSON, // 30 s, motivatsion
+  Islom01: ISLOM_01, // ~40 s, "Qiyinchilik bilan birga osonlik bor"
+  Islom02: ISLOM_02, // ~46 s, "Doimiy amal" (Tomchi)
 };

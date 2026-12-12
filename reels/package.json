@@ -9,7 +9,8 @@
     "render:stickman": "remotion render StickmanLesson out/stickman.mp4",
     "export": "bash scripts/export.sh MotivationReel",
     "export:stickman": "bash scripts/export.sh StickmanLesson",
-    "export:islom01": "bash scripts/export.sh Islom01"
+    "export:islom01": "bash scripts/export.sh Islom01",
+    "export:islom02": "bash scripts/export.sh Islom02"
   },
   "dependencies": {
     "@fontsource/amiri": "^5.3.1",

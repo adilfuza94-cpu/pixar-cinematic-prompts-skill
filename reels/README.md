@@ -1,9 +1,10 @@
 # Uz Reels — Remotion (1080×1920, 30 fps)
 
-Loyihada 3 ta video bor:
+Loyihada 4 ta video bor:
 - **MotivationReel** — 15 s, gradient fon, ovoz (pastda)
 - **StickmanLesson** — 30 s, stickman hayot-darsi ([pastga oʻting](#stickmanlesson--30-s-hayot-darsi))
 - **Islom01** — 39.5 s, islomiy maʼrifiy seriya, 1-qism ([pastga oʻting](#islomiy-stickman-seriyasi))
+- **Islom02** — 45.5 s, 2-qism: „Doimiy amal" (Tomchi toshni teshadi)
 
 ## MotivationReel — 15 s
 
@@ -153,10 +154,34 @@ shuning uchun video 30 soniyadan 1 daqiqagacha boʻlishi mumkin.
 npm run export:islom01     # -> out/Islom01.mp4
 ```
 
+### 2-qism — `Islom02` (45.5 s): „Doimiy amal"
+Hikoya — **„Tomchi toshni teshadi"** (`src/stickman/stories/drop.tsx`):
+| Vaqt | Nima boʻladi | Ovoz |
+|------|--------------|------|
+| 0–8.6 s | Katta bolgʻa bilan toshga bor kuchi bilan **bir marta** uradi — hech narsa | Koʻpchilik hayotini bir kunda oʻzgartirmoqchi boʻladi… |
+| 8.6–15.4 s | Bolgʻani tashlab, yerga oʻtirib qoladi; osmondan **bitta tomchi** tushadi | Natija boʻlmasa — taslim boʻladi. Ammo qarang… |
+| 15.4–23.6 s | Kosacha olib, har kuni bir tomchi tomizadi; **„1-kun … 40-kun"**, toshda chuqurcha oʻsadi | Tomchi kuchsiz. Lekin u har kuni tushadi… |
+| 23.6–34 s | Tosh yoriladi, nur, nihollar | …tomchi toshni teshadi. Paygʻambarimiz (s.a.v.) aytganlar… |
+| 34–45.5 s | Hadis (arabcha + maʼnosi), „2 rakat namoz / 1 sahifa Qurʼon / 1 zikr" yorliqlari, CTA | Bugun bitta kichik amal tanlang… |
+
+Hadis: «أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَدْوَمُهَا وَإِنْ قَلَّ» — Imom Buxoriy va Imom Muslim rivoyati.
+
+```bash
+npm run export:islom02     # -> out/Islom02.mp4
+```
+
+### Hikoyalar (stories)
+Har bir qism `story` maydonida hikoyani tanlaydi (`src/stickman/storyDef.ts`):
+- `ROCK_STORY` (`story.ts`) — ogʻir tosh: urinish → ikkilanish → birinchi qadam → nur
+- `DROP_STORY` (`stories/drop.tsx`) — tomchi: bir zarba → taslim → har kuni bir tomchi → nur
+
+Hikoya — kalit kadrlar + voqealar (zarba, chang, yoriq, nur) + qoʻshimcha chizmalar (`Back`, `Front`, `Overlay`).
+Yangi hikoya uchun `stories/` ga fayl qoʻshing.
+
 ### Yangi qism qoʻshish
-1. ElevenLabs'da 5 ta ovoz yarating (har bir faza uchun bittadan) → `public/islom/ep02/v1.mp3 … v5.mp3`
-2. `episodes.ts` da `ISLOM_02` yozing: `phases` (ovoz uzunligiga qarab), `voices`, `subtitles`, `final`
-3. `src/Root.tsx` dagi `EPISODES` roʻyxatiga `["Islom02", ISLOM_02]` qoʻshing
-4. `bash scripts/export.sh Islom02`
+1. ElevenLabs'da 5 ta ovoz yarating (har bir faza uchun bittadan) → `public/islom/ep03/v1.mp3 … v5.mp3`
+2. `episodes.ts` da `ISLOM_03` yozing (`story` — qaysi hikoya): `phases` (ovoz uzunligiga qarab), `voices`, `subtitles`, `final`
+3. Shu fayl oxiridagi `EPISODES` roʻyxatiga `Islom03: ISLOM_03` qoʻshing
+4. `bash scripts/export.sh Islom03`
 
 ⚠️ Oyat va hadis matnlari hamda ularning tarjimasini joylashdan oldin ishonchli manba yoki ustoz bilan tekshirib oling.

@@ -29,6 +29,8 @@ export type Pose = {
   gripR: V;
   rock: [number, number, number]; // [x, y, burilish]
   shake: number; // zoʻriqish titrashi (px)
+  hammer?: number; // 1 = bolgʻa qoʻlda, 0 = yerda (faqat ayrim hikoyalarda)
+  cup?: number; // 1 = kosacha qoʻlda
 };
 
 export type Key = { f: number; p: Pose };

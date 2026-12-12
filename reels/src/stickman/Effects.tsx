@@ -3,23 +3,15 @@ import { FIRE, GROUND, INK } from "./config";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
-// Barcha effektlar "hikoya kadri" (story frame) bilan ishlaydi.
-export const EVENTS = {
-  thud: 127, // tosh tushadi
-  firstStep: 430, // birinchi qadam
-  burst: 630, // tosh yoriladi
-  doubt: [190, 350] as const, // ikkilanish
-  sprout: 650, // nihollar
-};
+// Barcha effektlar "hikoya kadri" (sf) bilan ishlaydi; vaqtlar StoryDef dan keladi.
 
 // Ekran silkinishi: [x, y] px
-export const cameraShake = (sf: number): [number, number] => {
-  const hit = (at: number, amp: number, dur: number) => {
-    const t = (sf - at) / dur;
-    if (t < 0 || t > 1) return 0;
-    return amp * (1 - t) * (1 - t);
-  };
-  const a = hit(EVENTS.thud, 14, 22) + hit(EVENTS.firstStep, 9, 18) + hit(EVENTS.burst, 22, 30);
+export const cameraShake = (sf: number, shakes: { at: number; amp: number; dur: number }[]): [number, number] => {
+  let a = 0;
+  for (const h of shakes) {
+    const t = (sf - h.at) / h.dur;
+    if (t >= 0 && t <= 1) a += h.amp * (1 - t) * (1 - t);
+  }
   return [Math.sin(sf * 3.1) * a, Math.cos(sf * 2.3) * a * 0.7];
 };
 
@@ -48,9 +40,9 @@ export const Dust: React.FC<{ sf: number; at: number; x: number; spread: number;
 };
 
 // Birinchi qadamda oyoq atrofida siyoh "portlash" chiziqlari + qolgan oltin iz
-export const StepBurst: React.FC<{ sf: number; x: number }> = ({ sf, x }) => {
-  const t = (sf - EVENTS.firstStep) / 18;
-  const trail = interpolate(sf, [EVENTS.firstStep, EVENTS.firstStep + 10, EVENTS.burst + 100], [0, 1, 0.8], clamp);
+export const StepBurst: React.FC<{ sf: number; at: number; x: number }> = ({ sf, at, x }) => {
+  const t = (sf - at) / 18;
+  const trail = interpolate(sf, [at, at + 10, at + 300], [0, 1, 0.8], clamp);
   return (
     <g>
       {trail > 0 && (
@@ -80,11 +72,11 @@ export const StepBurst: React.FC<{ sf: number; x: number }> = ({ sf, x }) => {
 };
 
 // Nur chiqqanda tarqaladigan zarb toʻlqini
-export const Shockwave: React.FC<{ sf: number; x: number; y: number }> = ({ sf, x, y }) => {
+export const Shockwave: React.FC<{ sf: number; at: number; x: number; y: number }> = ({ sf, at, x, y }) => {
   return (
     <g>
       {[0, 8, 16].map((d) => {
-        const t = (sf - EVENTS.burst - d) / 36;
+        const t = (sf - at - d) / 36;
         if (t < 0 || t > 1) return null;
         return (
           <circle
@@ -104,8 +96,8 @@ export const Shockwave: React.FC<{ sf: number; x: number; y: number }> = ({ sf, 
 };
 
 // Yer chizigʻi markazdan chetlarga oltin rangga kiradi
-export const GoldGround: React.FC<{ sf: number; x: number }> = ({ sf, x }) => {
-  const t = interpolate(sf, [EVENTS.burst + 4, EVENTS.burst + 60], [0, 1], clamp);
+export const GoldGround: React.FC<{ sf: number; at: number; x: number }> = ({ sf, at, x }) => {
+  const t = interpolate(sf, [at + 4, at + 60], [0, 1], clamp);
   if (t <= 0) return null;
   const half = 520 * t;
   return (
@@ -125,13 +117,14 @@ export const GoldGround: React.FC<{ sf: number; x: number }> = ({ sf, x }) => {
 const SPROUTS = Array.from({ length: 16 }, (_, i) => {
   const side = i % 2 === 0 ? -1 : 1;
   const k = Math.floor(i / 2) + 1;
-  return { x: 488 + side * (70 + k * 58 + random(`sx${i}`) * 20), h: 40 + random(`sh${i}`) * 55, delay: k * 5 };
+  return { dx: side * (70 + k * 58 + random(`sx${i}`) * 20), h: 40 + random(`sh${i}`) * 55, delay: k * 5 };
 });
 
-export const Sprouts: React.FC<{ sf: number }> = ({ sf }) => (
+export const Sprouts: React.FC<{ sf: number; at: number; cx: number }> = ({ sf, at, cx }) => (
   <g strokeLinecap="round" strokeLinejoin="round" fill="none">
-    {SPROUTS.map((s, i) => {
-      const g = interpolate(sf, [EVENTS.sprout + s.delay, EVENTS.sprout + s.delay + 26], [0, 1], clamp);
+    {SPROUTS.map((sp, i) => {
+      const s = { ...sp, x: Math.min(1020, Math.max(60, cx + sp.dx)) };
+      const g = interpolate(sf, [at + s.delay, at + s.delay + 26], [0, 1], clamp);
       if (g <= 0) return null;
       const sway = Math.sin(sf / 9 + i) * 4 * g;
       const top: [number, number] = [s.x + sway, GROUND - s.h * g];
@@ -163,8 +156,13 @@ export const Sprouts: React.FC<{ sf: number }> = ({ sf }) => (
 );
 
 // Ikkilanish: bosh ustida qora chiziqli bulut va "?"
-export const DoubtCloud: React.FC<{ sf: number; head: [number, number]; font: string }> = ({ sf, head, font }) => {
-  const o = interpolate(sf, [EVENTS.doubt[0], EVENTS.doubt[0] + 15, EVENTS.doubt[1] - 20, EVENTS.doubt[1]], [0, 1, 1, 0], clamp);
+export const DoubtCloud: React.FC<{ sf: number; range: [number, number]; head: [number, number]; font: string }> = ({
+  sf,
+  range,
+  head,
+  font,
+}) => {
+  const o = interpolate(sf, [range[0], range[0] + 15, range[1] - 20, range[1]], [0, 1, 1, 0], clamp);
   if (o <= 0) return null;
   const cx = head[0] + 70;
   const cy = head[1] - 140 + Math.sin(sf / 8) * 6;

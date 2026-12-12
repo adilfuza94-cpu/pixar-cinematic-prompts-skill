@@ -11,13 +11,13 @@ import {
 } from "remotion";
 import { loadFont } from "@remotion/fonts";
 import { FIRE, FPS, GROUND, INK, PAPER } from "./config";
-import { Episode, episodeFrames, fromStory, STORY_PHASES, toStory } from "./episode";
+import { Episode, episodeFrames, fromStory, storyOf, toStory } from "./episode";
+import { EPISODES } from "./episodes";
 import { Figure } from "./Figure";
 import { Light } from "./Light";
 import { poseAt, solve } from "./rig";
 import { Rock } from "./Rock";
-import { MOMENT, STORY } from "./story";
-import { cameraShake, Dust, DoubtCloud, EVENTS, GoldGround, HeartVignette, Shockwave, Sprouts, StepBurst } from "./Effects";
+import { cameraShake, Dust, DoubtCloud, GoldGround, HeartVignette, Shockwave, Sprouts, StepBurst } from "./Effects";
 
 // Sahna umumiy kattalashtirilishi (stickman ekranda kattaroq koʻrinsin)
 const BASE_SCALE = 1.15;
@@ -28,59 +28,65 @@ loadFont({ family: "Amiri", url: staticFile("fonts/Amiri-Regular.woff2"), weight
 const FONT = "'Montserrat', 'Inter', 'Segoe UI', Arial, sans-serif";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
-const TOTAL = STORY_PHASES[5];
-const T = { doubt: [STORY_PHASES[1], STORY_PHASES[2]], step: [STORY_PHASES[2]], light: [STORY_PHASES[3], STORY_PHASES[4]] };
-
-export const StickmanEpisode: React.FC<{ ep: Episode }> = ({ ep }) => {
+export const StickmanEpisode: React.FC<{ id: string }> = ({ id }) => {
+  const ep = EPISODES[id];
   const realFrame = useCurrentFrame();
   const total = episodeFrames(ep, FPS);
+  const st = storyOf(ep);
+  const P = st.phases;
   // stickman, kamera va effektlar "hikoya vaqti"da yuradi (ovozga qarab choʻzilgan)
   const frame = toStory(ep, FPS, realFrame);
-  const pose = poseAt(STORY, frame);
+  const pose = poseAt(st.keys, frame);
   // nafas olish: tinch turganda gavda sekin koʻtarilib-tushadi
   if (ep.fx && pose.shake === 0) pose.crouch += 3 * Math.sin(frame / 16);
   const sk = solve(pose, frame);
-  const [shx, shy] = ep.fx ? cameraShake(frame) : [0, 0];
+  const [shx, shy] = ep.fx ? cameraShake(frame, st.shakes) : [0, 0];
 
   // Kamera: ikkilanishda yaqinlashadi, nurda uzoqlashadi
   const zoom = interpolate(
     frame,
-    [0, T.doubt[0], T.doubt[1], T.step[0] + 60, T.light[0], T.light[1], ep.final.arabic ? T.light[1] + 25 : TOTAL],
+    [0, P[1], P[2], P[2] + 60, P[3], P[4], ep.final.arabic ? P[4] + 25 : P[5]],
     [1, 1, 1.14, 1.0, 1.0, 0.94, ep.final.arabic ? 0.8 : 0.94],
     { ...clamp, easing: Easing.inOut(Easing.sin) },
   );
 
-  const crack = interpolate(frame, [MOMENT.crack, MOMENT.burst], [0, 1], clamp);
-  const split = interpolate(frame, [MOMENT.burst, MOMENT.burst + 30], [0, 1], {
-    ...clamp,
-    easing: Easing.out(Easing.cubic),
-  });
-  const lightT = interpolate(frame, [MOMENT.burst - 4, TOTAL], [0, 1], clamp);
-  const glow = interpolate(frame, [MOMENT.burst, MOMENT.burst + 40], [0, 1], clamp);
-  const flash = interpolate(frame, [MOMENT.burst, MOMENT.burst + 3, MOMENT.burst + 18], [0, 0.9, 0], clamp);
-  const lightPos: [number, number] = frame < MOMENT.burst ? [sk.rock[0], sk.rock[1]] : [488, 560];
+  const B = st.burst;
+  const crack = typeof st.crack === "function" ? st.crack(frame) : interpolate(frame, st.crack, [0, 1], clamp);
+  const split = interpolate(frame, [B, B + 30], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const lightT = interpolate(frame, [B - 4, P[5]], [0, 1], clamp);
+  const glow = interpolate(frame, [B, B + 40], [0, 1], clamp);
+  const flash = interpolate(frame, [B, B + 3, B + 18], [0, 0.9, 0], clamp);
+  const lightPos: [number, number] = st.lightFollowsRock && frame < B ? [sk.rock[0], sk.rock[1]] : st.light;
+  const { Back, Front, Overlay } = st;
 
   return (
     <AbsoluteFill style={{ backgroundColor: PAPER }}>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920">
         <g transform={`translate(${560 + shx} ${1150 + shy}) scale(${zoom * BASE_SCALE}) translate(-560 -1150)`}>
           <Light x={lightPos[0]} y={lightPos[1]} t={lightT} frame={frame} />
-          {ep.fx && <Shockwave sf={frame} x={lightPos[0]} y={lightPos[1]} />}
+          {ep.fx && <Shockwave sf={frame} at={B} x={lightPos[0]} y={lightPos[1]} />}
 
           {/* yer */}
           <line x1={70} y1={GROUND} x2={1010} y2={GROUND} stroke={INK} strokeWidth={7} strokeLinecap="round" />
-          {ep.fx && <GoldGround sf={frame} x={488} />}
-          <StepRipple frame={frame} />
-          {ep.fx && <StepBurst sf={frame} x={482} />}
-          {ep.fx && <Sprouts sf={frame} />}
+          {ep.fx && <GoldGround sf={frame} at={B} x={st.sprout.x} />}
+          {st.step && <StepRipple frame={frame} at={st.step.at} x={st.step.x} />}
+          {ep.fx && st.step && <StepBurst sf={frame} at={st.step.at} x={st.step.x} />}
+          {ep.fx && <Sprouts sf={frame} at={st.sprout.at} cx={st.sprout.x} />}
 
           <Rock x={sk.rock[0]} y={sk.rock[1]} rot={sk.rock[2]} crack={crack} split={split} />
-          {ep.fx && <Dust sf={frame} at={EVENTS.thud} x={720} spread={230} />}
-          {ep.fx && <Dust sf={frame} at={EVENTS.firstStep} x={482} spread={120} n={12} />}
+          {Back && <Back sf={frame} sk={sk} />}
+          {ep.fx && st.dust.map((d) => <Dust key={d.at} sf={frame} at={d.at} x={d.x} spread={d.spread} n={d.n} />)}
           <Figure s={sk} glow={glow} />
-          {ep.fx ? <DoubtCloud sf={frame} head={sk.head} font={FONT} /> : <Doubt frame={frame} head={sk.head} />}
+          {Front && <Front sf={frame} sk={sk} />}
+          {st.doubt &&
+            (ep.fx ? (
+              <DoubtCloud sf={frame} range={st.doubt} head={sk.head} font={FONT} />
+            ) : (
+              <Doubt frame={frame} head={sk.head} />
+            ))}
         </g>
       </svg>
+      {Overlay && <Overlay sf={frame} />}
 
       <AbsoluteFill style={{ backgroundColor: "#fff3c4", opacity: flash }} />
       {ep.heartbeat && (
@@ -89,7 +95,7 @@ export const StickmanEpisode: React.FC<{ ep: Episode }> = ({ ep }) => {
           fps={FPS}
           beats={ep.heartbeat.beats.map((b) => b + ep.heartbeat!.at)}
           from={Math.round(ep.heartbeat.at * FPS)}
-          to={Math.round(ep.phases[2] * FPS)}
+          to={Math.round((ep.heartbeat.until ?? ep.phases[2]) * FPS)}
         />
       )}
 
@@ -130,7 +136,7 @@ export const StickmanEpisode: React.FC<{ ep: Episode }> = ({ ep }) => {
             volume={(f) =>
               interpolate(
                 f,
-                [0, Math.round((ep.phases[2] - ep.heartbeat!.at) * FPS) - 15, Math.round((ep.phases[2] - ep.heartbeat!.at) * FPS)],
+                [0, Math.round(((ep.heartbeat!.until ?? ep.phases[2]) - ep.heartbeat!.at) * FPS) - 15, Math.round(((ep.heartbeat!.until ?? ep.phases[2]) - ep.heartbeat!.at) * FPS)],
                 [ep.heartbeat!.volume, ep.heartbeat!.volume, 0],
                 clamp,
               )
@@ -143,8 +149,8 @@ export const StickmanEpisode: React.FC<{ ep: Episode }> = ({ ep }) => {
 };
 
 // Birinchi qadam yerga tekkanda tarqaladigan toʻlqin
-const StepRipple: React.FC<{ frame: number }> = ({ frame }) => {
-  const t = interpolate(frame, [MOMENT.firstStep, MOMENT.firstStep + 40], [0, 1], clamp);
+const StepRipple: React.FC<{ frame: number; at: number; x: number }> = ({ frame, at, x }) => {
+  const t = interpolate(frame, [at, at + 40], [0, 1], clamp);
   if (t <= 0 || t >= 1) return null;
   return (
     <>
@@ -153,7 +159,7 @@ const StepRipple: React.FC<{ frame: number }> = ({ frame }) => {
         return (
           <ellipse
             key={d}
-            cx={482}
+            cx={x}
             cy={GROUND}
             rx={30 + 230 * k}
             ry={6 + 26 * k}
@@ -282,6 +288,43 @@ const Final: React.FC<{ ep: Episode; frame: number }> = ({ ep, frame: f }) => {
           }}
         />
       </div>
+
+      {F.chips && (
+        <div
+          style={{
+            position: "absolute",
+            top: 1272,
+            width: "100%",
+            display: "flex",
+            justifyContent: "center",
+            gap: 16,
+          }}
+        >
+          {F.chips.map((c) => {
+            const k = spring({ frame: f - Math.round(c.at * fps), fps, config: { damping: 11, stiffness: 200 } });
+            return (
+              <div
+                key={c.text}
+                style={{
+                  fontFamily: FONT,
+                  fontWeight: 800,
+                  fontSize: 32,
+                  color: INK,
+                  background: PAPER,
+                  border: `5px solid ${INK}`,
+                  borderRadius: 999,
+                  padding: "12px 24px",
+                  boxShadow: `0 6px 0 ${FIRE[1]}`,
+                  opacity: k,
+                  transform: `translateY(${(1 - k) * 30}px) scale(${interpolate(k, [0, 1], [0.6, 1])})`,
+                }}
+              >
+                {c.text}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <div
         style={{

@@ -1,4 +1,5 @@
 import { keys, ROCK_HOME } from "./rig";
+import { StoryDef } from "./storyDef";
 
 // Stickman harakati kalit kadrlari (30 fps). Har bir qator: [kadr, oʻzgarishlar].
 const HANG_L: [number, number] = [-18, 182];
@@ -68,4 +69,26 @@ export const MOMENT = {
   firstStep: 430,
   crack: 600,
   burst: 630,
+};
+
+// 1-hikoya: "Ogʻir tosh" — koʻtara olmaydi, ikkilanadi, birinchi qadam, tosh nurga aylanadi
+export const ROCK_STORY: StoryDef = {
+  keys: STORY,
+  phases: [0, 150, 360, 600, 780, 900],
+  crack: [600, 630],
+  burst: 630,
+  light: [488, 560],
+  lightFollowsRock: true,
+  shakes: [
+    { at: 127, amp: 14, dur: 22 },
+    { at: 430, amp: 9, dur: 18 },
+    { at: 630, amp: 22, dur: 30 },
+  ],
+  dust: [
+    { at: 127, x: 720, spread: 230 },
+    { at: 430, x: 482, spread: 120, n: 12 },
+  ],
+  step: { at: 430, x: 482 },
+  doubt: [190, 350],
+  sprout: { at: 650, x: 488 },
 };
