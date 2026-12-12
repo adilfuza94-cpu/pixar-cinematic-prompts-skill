@@ -49,10 +49,26 @@ export const ISLOM_01: Episode = {
     { from: 25.42, to: 28.9, text: "albatta, qiyinchilik bilan birga osonlik bor." },
   ],
   ambience: { file: "islom/wind.mp3", volume: 0.35 },
+  fx: true,
   sfx: [
+    // qadamlar
+    { file: "sfx/step.mp3", storyFrame: 35, lead: 0.9, volume: 0.5 },
+    { file: "sfx/step.mp3", storyFrame: 62, lead: 0.9, volume: 0.5 },
+    { file: "sfx/step.mp3", storyFrame: 178, lead: 0.9, volume: 0.45 },
+    { file: "sfx/step.mp3", storyFrame: 465, lead: 0.9, volume: 0.5 },
+    // toshni koʻtarish (1-urinish va 2-urinish)
+    { file: "sfx/scrape.mp3", storyFrame: 88, lead: 0.92, volume: 0.45 },
+    { file: "sfx/scrape.mp3", storyFrame: 506, lead: 0.92, volume: 0.5 },
     { file: "stickman/thud.mp3", storyFrame: 127, lead: 0.56, volume: 0.7 },
+    // birinchi qadam — kuchli zarb
+    { file: "sfx/impact.mp3", storyFrame: 430, lead: 0.09, volume: 0.85 },
+    // yorilish va nur
     { file: "stickman/burst.mp3", storyFrame: 600, lead: 0.25, volume: 0.55 },
+    // oyat chiqishi va CTA tugmasi
+    { file: "sfx/shimmer.mp3", at: 29.55, lead: 0.17, volume: 0.5 },
+    { file: "sfx/pop.mp3", at: 30.5, lead: 0, volume: 0.6 },
   ],
+  heartbeat: { file: "sfx/heartbeat.mp3", at: 9.3, volume: 0.55, beats: [0.01, 0.89, 1.9, 2.86, 3.57, 4.42] },
   final: {
     arabic: ["فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ﴿٥﴾", "إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ﴿٦﴾"],
     translation: "Bas, albatta, qiyinchilik bilan birga osonlik bor. Albatta, qiyinchilik bilan birga osonlik bor.",

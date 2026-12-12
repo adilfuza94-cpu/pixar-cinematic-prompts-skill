@@ -8,7 +8,12 @@ export type Episode = {
   voices: { file: string; at: number }[]; // at = soniya
   music?: { file: string; volume: number };
   ambience?: { file: string; volume: number }; // fon tovushi (aylanib chalinadi)
-  sfx: { file: string; storyFrame: number; lead: number; volume: number }[];
+  // storyFrame — stickman harakatiga bogʻlangan (choʻzilsa ham mos keladi), at — aniq soniya.
+  // lead — fayl boshidagi jimlik (tovush faylning shu soniyasidan boshlanadi).
+  sfx: { file: string; storyFrame?: number; at?: number; lead: number; volume: number }[];
+  heartbeat?: { file: string; at: number; volume: number; beats: number[] }; // ikkilanish pulsi
+  fx?: boolean; // qoʻshimcha effektlar: chang, silkinish, nafas, bulut, nihollar
+  // final.arabic shriftining oʻlchami (px), standart 64
   final: {
     title?: string[]; // katta sarlavha qatorlari
     arabic?: string[]; // oyat/hadis arabcha matni (har bir element — alohida qator)

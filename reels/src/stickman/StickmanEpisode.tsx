@@ -17,6 +17,7 @@ import { Light } from "./Light";
 import { poseAt, solve } from "./rig";
 import { Rock } from "./Rock";
 import { MOMENT, STORY } from "./story";
+import { cameraShake, Dust, DoubtCloud, EVENTS, GoldGround, HeartVignette, Shockwave, Sprouts, StepBurst } from "./Effects";
 
 // Sahna umumiy kattalashtirilishi (stickman ekranda kattaroq koʻrinsin)
 const BASE_SCALE = 1.15;
@@ -35,7 +36,11 @@ export const StickmanEpisode: React.FC<{ ep: Episode }> = ({ ep }) => {
   const total = episodeFrames(ep, FPS);
   // stickman, kamera va effektlar "hikoya vaqti"da yuradi (ovozga qarab choʻzilgan)
   const frame = toStory(ep, FPS, realFrame);
-  const sk = solve(poseAt(STORY, frame), frame);
+  const pose = poseAt(STORY, frame);
+  // nafas olish: tinch turganda gavda sekin koʻtarilib-tushadi
+  if (ep.fx && pose.shake === 0) pose.crouch += 3 * Math.sin(frame / 16);
+  const sk = solve(pose, frame);
+  const [shx, shy] = ep.fx ? cameraShake(frame) : [0, 0];
 
   // Kamera: ikkilanishda yaqinlashadi, nurda uzoqlashadi
   const zoom = interpolate(
@@ -58,20 +63,35 @@ export const StickmanEpisode: React.FC<{ ep: Episode }> = ({ ep }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: PAPER }}>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920">
-        <g transform={`translate(560 1150) scale(${zoom * BASE_SCALE}) translate(-560 -1150)`}>
+        <g transform={`translate(${560 + shx} ${1150 + shy}) scale(${zoom * BASE_SCALE}) translate(-560 -1150)`}>
           <Light x={lightPos[0]} y={lightPos[1]} t={lightT} frame={frame} />
+          {ep.fx && <Shockwave sf={frame} x={lightPos[0]} y={lightPos[1]} />}
 
           {/* yer */}
           <line x1={70} y1={GROUND} x2={1010} y2={GROUND} stroke={INK} strokeWidth={7} strokeLinecap="round" />
+          {ep.fx && <GoldGround sf={frame} x={488} />}
           <StepRipple frame={frame} />
+          {ep.fx && <StepBurst sf={frame} x={482} />}
+          {ep.fx && <Sprouts sf={frame} />}
 
           <Rock x={sk.rock[0]} y={sk.rock[1]} rot={sk.rock[2]} crack={crack} split={split} />
+          {ep.fx && <Dust sf={frame} at={EVENTS.thud} x={720} spread={230} />}
+          {ep.fx && <Dust sf={frame} at={EVENTS.firstStep} x={482} spread={120} n={12} />}
           <Figure s={sk} glow={glow} />
-          <Doubt frame={frame} head={sk.head} />
+          {ep.fx ? <DoubtCloud sf={frame} head={sk.head} font={FONT} /> : <Doubt frame={frame} head={sk.head} />}
         </g>
       </svg>
 
       <AbsoluteFill style={{ backgroundColor: "#fff3c4", opacity: flash }} />
+      {ep.heartbeat && (
+        <HeartVignette
+          frame={realFrame}
+          fps={FPS}
+          beats={ep.heartbeat.beats.map((b) => b + ep.heartbeat!.at)}
+          from={Math.round(ep.heartbeat.at * FPS)}
+          to={Math.round(ep.phases[2] * FPS)}
+        />
+      )}
 
       <Subtitles ep={ep} frame={realFrame} />
       <Final ep={ep} frame={realFrame - Math.round(ep.phases[4] * FPS)} />
@@ -95,16 +115,29 @@ export const StickmanEpisode: React.FC<{ ep: Episode }> = ({ ep }) => {
           <Audio src={staticFile(v.file)} />
         </Sequence>
       ))}
-      {ep.sfx.map((x) => (
-        <Sequence
-          key={x.file}
-          from={Math.max(0, Math.round(fromStory(ep, FPS, x.storyFrame) - x.lead * FPS))}
-          durationInFrames={FPS * 5}
-          layout="none"
-        >
-          <Audio src={staticFile(x.file)} volume={x.volume} />
+      {ep.sfx.map((x, i) => {
+        const hit = x.at !== undefined ? x.at * FPS : fromStory(ep, FPS, x.storyFrame ?? 0);
+        return (
+          <Sequence key={i} from={Math.max(0, Math.round(hit - x.lead * FPS))} durationInFrames={FPS * 6} layout="none">
+            <Audio src={staticFile(x.file)} volume={x.volume} />
+          </Sequence>
+        );
+      })}
+      {ep.heartbeat && (
+        <Sequence from={Math.round(ep.heartbeat.at * FPS)} layout="none">
+          <Audio
+            src={staticFile(ep.heartbeat.file)}
+            volume={(f) =>
+              interpolate(
+                f,
+                [0, Math.round((ep.phases[2] - ep.heartbeat!.at) * FPS) - 15, Math.round((ep.phases[2] - ep.heartbeat!.at) * FPS)],
+                [ep.heartbeat!.volume, ep.heartbeat!.volume, 0],
+                clamp,
+              )
+            }
+          />
         </Sequence>
-      ))}
+      )}
     </AbsoluteFill>
   );
 };
@@ -217,29 +250,25 @@ const Final: React.FC<{ ep: Episode; frame: number }> = ({ ep, frame: f }) => {
           </div>
         ))}
         {F.arabic && (
-          <div
-            dir="rtl"
-            style={{
-              ...pop(l1),
-              fontFamily: "Amiri, serif",
-              fontWeight: 700,
-              fontSize: 80,
-              lineHeight: 1.6,
-              color: INK,
-            }}
-          >
-            {F.arabic.map((line, i) => (
-              <div key={i}>{line}</div>
-            ))}
+          <div dir="rtl" style={{ fontFamily: "Amiri, serif", fontWeight: 700, fontSize: 64, lineHeight: 1.65, color: INK }}>
+            {F.arabic.map((line, i) => {
+              // har bir qator oʻngdan chapga "yozilib" chiqadi
+              const r = interpolate(f, [4 + i * 16, 4 + i * 16 + 24], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
+              return (
+                <div key={i} style={{ clipPath: `inset(-20% 0 -20% ${(1 - r) * 100}%)`, opacity: r > 0 ? 1 : 0 }}>
+                  {line}
+                </div>
+              );
+            })}
           </div>
         )}
         {F.translation && (
-          <div style={{ ...pop(l2), fontFamily: FONT, fontSize: 40, fontWeight: 700, lineHeight: 1.3, color: INK, marginTop: 6 }}>
+          <div style={{ ...pop(spring({ frame: f - 40, fps, config: { damping: 14 } })), fontFamily: FONT, fontSize: 40, fontWeight: 700, lineHeight: 1.3, color: INK, marginTop: 6 }}>
             «{F.translation}»
           </div>
         )}
         {F.source && (
-          <div style={{ ...pop(l3), fontFamily: FONT, fontSize: 34, fontWeight: 600, color: "#b26a00", marginTop: 16 }}>
+          <div style={{ ...pop(spring({ frame: f - 50, fps, config: { damping: 14 } })), fontFamily: FONT, fontSize: 34, fontWeight: 600, color: "#b26a00", marginTop: 16 }}>
             {F.source}
           </div>
         )}

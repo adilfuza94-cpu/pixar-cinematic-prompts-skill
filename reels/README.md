@@ -140,6 +140,12 @@ shuning uchun video 30 soniyadan 1 daqiqagacha boʻlishi mumkin.
 | 29.4–39.5 s | **Final:** Sharh surasi 5–6-oyatlar (arabcha + maʼnosi). „Bismilloh deb, bugun birinchi qadamni qoʻying. Bu videoni yuki ogʻir bir yaqiningizga yuboring." |
 
 - **Musiqa yoʻq** — faqat yengil shamol ambienti (`public/islom/wind.mp3`) va SFX.
+- **SFX** (`public/sfx/`): qadamlar, toshning gʻijirlashi, tosh tushishi, ikkilanishda yurak urishi,
+  birinchi qadamda chuqur zarb, yorilish/nur, oyat chiqqanda jaranglash, CTA tugmasida „pop".
+- **Effektlar** (`src/stickman/Effects.tsx`, `fx: true` bilan yoqiladi): chang zarralari, ekran silkinishi,
+  nafas olish, ikkilanish buluti, yurak urishiga mos qorongʻilashuv (SFX bilan sinxron), birinchi qadam
+  „portlashi" va oltin iz, zarb toʻlqini, yer oltin rangga kirishi, nihollar unib chiqishi,
+  oyat qatorlari oʻngdan chapga yozilib chiqishi.
 - Oyatlar sunʼiy ovozda **tilovat qilinmaydi**: ekranda arabcha matn, ovozda faqat maʼnosi.
 - Arabcha shrift: **Amiri** (`public/fonts`, SIL Open Font License).
 
