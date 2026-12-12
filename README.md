@@ -14,6 +14,10 @@ skills/pixar-cinematic-prompts/
 └── references/
 ```
 
+## lemo-opuscar — animatsiya video skill'i
+
+`plugins/lemo-opuscar/` — g'oyadan tayyor 9:16 animatsion videogacha (ssenariy, personaj, kadrlar, AI video, ovoz, montaj). O'rnatish: [plugins/lemo-opuscar/README.md](plugins/lemo-opuscar/README.md).
+
 ## AI Cinema Studio
 
 `studio/` papkasida ssenariydan tayyor 9:16 reelgacha bo'lgan liniya bor (ElevenLabs ovozi + FFmpeg montaj). Qarang: [studio/README.md](studio/README.md).

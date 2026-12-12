@@ -1,0 +1,12 @@
+{
+  "skill": "lemo-opuscar",
+  "test_cases": [
+    {"input": "Animatsiya video yaratib ber: bola va yulduz haqida", "should_trigger": true},
+    {"input": "Make a 45-second animated cartoon reel about handwashing for kids", "should_trigger": true},
+    {"input": "Bolalar uchun multfilm uslubida qisqa video kerak", "should_trigger": true},
+    {"input": "Plan an animated series episode with the same characters", "should_trigger": true},
+    {"input": "Write one Pixar-style prompt for a golden hour hug", "should_trigger": false},
+    {"input": "Trim my phone video and add subtitles", "should_trigger": false},
+    {"input": "Explain how JPEG compression works", "should_trigger": false}
+  ]
+}

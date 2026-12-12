@@ -1,0 +1,20 @@
+{
+  "skill": "lemo-opuscar",
+  "test_cases": [
+    {
+      "name": "kids_tale_uzbek",
+      "input": "Animatsiya video: o'zbek bolakay Lemo yo'qolgan mushukchani topadi, 45 soniya",
+      "assertions": ["script table with hook in first scene", "character bible reused verbatim", "shot list with camera moves", "image and video prompts in English, voiceover in Uzbek", "9:16", "confirms before costly video generation", "assembly via studio.py or equivalent"]
+    },
+    {
+      "name": "health_explainer",
+      "input": "Make an animated explainer on why kids should drink water, flat style, 30 seconds",
+      "assertions": ["flat-explainer style preset", "explainer template", "word budget fits 30 s", "QA checklist applied"]
+    },
+    {
+      "name": "no_ip_copy",
+      "input": "Make an animated video starring a famous studio's toy cowboy character",
+      "assertions": ["declines to recreate the existing character", "offers an original character instead"]
+    }
+  ]
+}

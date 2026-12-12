@@ -1,0 +1,11 @@
+{
+  "name": "pixar-cinematic-prompts",
+  "owner": { "name": "adilfuza94-cpu" },
+  "plugins": [
+    {
+      "name": "lemo-opuscar",
+      "source": "./plugins/lemo-opuscar",
+      "description": "End-to-end animated video skill: idea -> script -> character bible -> shot list -> keyframes -> image-to-video -> voiceover -> 9:16 final cut."
+    }
+  ]
+}
