@@ -1,8 +1,9 @@
 # Uz Reels — Remotion (1080×1920, 30 fps)
 
-Loyihada 2 ta video bor:
+Loyihada 3 ta video bor:
 - **MotivationReel** — 15 s, gradient fon, ovoz (pastda)
 - **StickmanLesson** — 30 s, stickman hayot-darsi ([pastga oʻting](#stickmanlesson--30-s-hayot-darsi))
+- **Islom01** — 39.5 s, islomiy maʼrifiy seriya, 1-qism ([pastga oʻting](#islomiy-stickman-seriyasi))
 
 ## MotivationReel — 15 s
 
@@ -115,7 +116,41 @@ npm run export:stickman      # yoki: bash scripts/export.sh StickmanLesson
 Natija: **`out/StickmanLesson.mp4`** (1080×1920, 30 fps, 30.0 s, H.264 + AAC, yuv420p).
 
 **Tahrirlash:**
-- `src/stickman/config.ts` — subtitrlar, final matni, CTA, ranglar, audio fayllar va SFX vaqtlari
+- `src/stickman/episodes.ts` — har bir qismning subtitrlari, ovozi, final matni, CTA va SFX
 - `src/stickman/story.ts` — stickman harakati (kalit kadrlar). Har bir qator `[kadr, { oʻzgarishlar }]` — faqat oʻzgargan qismni yozasiz, qolgani oldingi kadrdan olinadi
 - `src/stickman/rig.ts` — skelet va IK (tizza/tirsak avtomatik bukiladi, oyoqlar yerda qoladi)
 - `src/stickman/Rock.tsx`, `Light.tsx`, `Figure.tsx` — tosh, nur/olov, stickman chizmasi
+- `src/stickman/config.ts` — ranglar va oʻlchamlar
+
+---
+
+## Islomiy stickman seriyasi
+
+Har bir qism — bitta `Episode` (`src/stickman/episodes.ts`). Stickman animatsiyasi umumiy, lekin
+5 ta faza (koʻtarish → ikkilanish → qadam → nur → final) **ovoz uzunligiga qarab avtomatik choʻziladi**,
+shuning uchun video 30 soniyadan 1 daqiqagacha boʻlishi mumkin.
+
+### 1-qism — `Islom01` (39.5 s): „Qiyinchilik bilan birga osonlik bor"
+| Vaqt | Ovoz (Farrukh) |
+|------|----------------|
+| 0–8.6 s | Har birimizning yelkamizda ogʻir tosh bor. Qarz, kasallik… yoki yurakdagi gʻam. |
+| 8.6–15.2 s | Baʼzan toʻxtab qolamiz. Ikkilanamiz. «Men buni koʻtara olmayman», deymiz. |
+| 15.2–23 s | Lekin Alloh hech bir jonga toqatidan ortiq yuk yuklamaydi *(Baqara, 286)*. Demak, bu yukni siz koʻtara olasiz. |
+| 23–29.4 s | Va Alloh vaʼda qilgan: albatta, qiyinchilik bilan birga osonlik bor. |
+| 29.4–39.5 s | **Final:** Sharh surasi 5–6-oyatlar (arabcha + maʼnosi). „Bismilloh deb, bugun birinchi qadamni qoʻying. Bu videoni yuki ogʻir bir yaqiningizga yuboring." |
+
+- **Musiqa yoʻq** — faqat yengil shamol ambienti (`public/islom/wind.mp3`) va SFX.
+- Oyatlar sunʼiy ovozda **tilovat qilinmaydi**: ekranda arabcha matn, ovozda faqat maʼnosi.
+- Arabcha shrift: **Amiri** (`public/fonts`, SIL Open Font License).
+
+```bash
+npm run export:islom01     # -> out/Islom01.mp4
+```
+
+### Yangi qism qoʻshish
+1. ElevenLabs'da 5 ta ovoz yarating (har bir faza uchun bittadan) → `public/islom/ep02/v1.mp3 … v5.mp3`
+2. `episodes.ts` da `ISLOM_02` yozing: `phases` (ovoz uzunligiga qarab), `voices`, `subtitles`, `final`
+3. `src/Root.tsx` dagi `EPISODES` roʻyxatiga `["Islom02", ISLOM_02]` qoʻshing
+4. `bash scripts/export.sh Islom02`
+
+⚠️ Oyat va hadis matnlari hamda ularning tarjimasini joylashdan oldin ishonchli manba yoki ustoz bilan tekshirib oling.

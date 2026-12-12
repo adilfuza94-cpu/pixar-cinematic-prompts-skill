@@ -42,8 +42,10 @@ else
   npx remotion render "$COMP" "$WORK/frames" --sequence --image-format=png \
     --image-sequence-pattern='frame-[frame].[ext]' "${BROWSER_ARGS[@]}"
   npx remotion render "$COMP" "$WORK/audio.wav" --codec=wav "${BROWSER_ARGS[@]}"
-  # 2) FFmpeg bilan yigʻish (frame-000.png, frame-001.png, ...)
-  ffmpeg -y -framerate $FPS -i "$WORK/frames/frame-%03d.png" -i "$WORK/audio.wav" \
+  # 2) FFmpeg bilan yigʻish (frame-000.png yoki frame-0000.png — raqam uzunligi avtomatik)
+  frames=("$WORK"/frames/frame-*.png)
+  num=${frames[0]##*/frame-}; num=${num%.png}
+  ffmpeg -y -framerate $FPS -i "$WORK/frames/frame-%0${#num}d.png" -i "$WORK/audio.wav" \
     "${ENC[@]}" -shortest "$OUT"
 fi
 

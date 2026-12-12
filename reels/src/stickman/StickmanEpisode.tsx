@@ -9,23 +9,9 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import {
-  CTA,
-  CTA_HINT,
-  CTA_SUB,
-  FINAL_TITLE,
-  FIRE,
-  FPS,
-  GROUND,
-  INK,
-  MUSIC,
-  PAPER,
-  SFX_BURST,
-  SFX_THUD,
-  SUBTITLES,
-  T,
-  TOTAL,
-} from "./config";
+import { loadFont } from "@remotion/fonts";
+import { FIRE, FPS, GROUND, INK, PAPER } from "./config";
+import { Episode, episodeFrames, fromStory, STORY_PHASES, toStory } from "./episode";
 import { Figure } from "./Figure";
 import { Light } from "./Light";
 import { poseAt, solve } from "./rig";
@@ -34,18 +20,28 @@ import { MOMENT, STORY } from "./story";
 
 // Sahna umumiy kattalashtirilishi (stickman ekranda kattaroq koʻrinsin)
 const BASE_SCALE = 1.15;
+// Arabcha matn uchun Amiri shrifti (public/fonts, OFL litsenziya)
+loadFont({ family: "Amiri", url: staticFile("fonts/Amiri-Bold.woff2"), weight: "700" });
+loadFont({ family: "Amiri", url: staticFile("fonts/Amiri-Regular.woff2"), weight: "400" });
+
 const FONT = "'Montserrat', 'Inter', 'Segoe UI', Arial, sans-serif";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
-export const StickmanLesson: React.FC = () => {
-  const frame = useCurrentFrame();
+const TOTAL = STORY_PHASES[5];
+const T = { doubt: [STORY_PHASES[1], STORY_PHASES[2]], step: [STORY_PHASES[2]], light: [STORY_PHASES[3], STORY_PHASES[4]] };
+
+export const StickmanEpisode: React.FC<{ ep: Episode }> = ({ ep }) => {
+  const realFrame = useCurrentFrame();
+  const total = episodeFrames(ep, FPS);
+  // stickman, kamera va effektlar "hikoya vaqti"da yuradi (ovozga qarab choʻzilgan)
+  const frame = toStory(ep, FPS, realFrame);
   const sk = solve(poseAt(STORY, frame), frame);
 
   // Kamera: ikkilanishda yaqinlashadi, nurda uzoqlashadi
   const zoom = interpolate(
     frame,
-    [0, T.doubt[0], T.doubt[1], T.step[0] + 60, T.light[0], T.light[1], TOTAL],
-    [1, 1, 1.14, 1.0, 1.0, 0.94, 0.94],
+    [0, T.doubt[0], T.doubt[1], T.step[0] + 60, T.light[0], T.light[1], ep.final.arabic ? T.light[1] + 25 : TOTAL],
+    [1, 1, 1.14, 1.0, 1.0, 0.94, ep.final.arabic ? 0.8 : 0.94],
     { ...clamp, easing: Easing.inOut(Easing.sin) },
   );
 
@@ -77,20 +73,38 @@ export const StickmanLesson: React.FC = () => {
 
       <AbsoluteFill style={{ backgroundColor: "#fff3c4", opacity: flash }} />
 
-      <Subtitles frame={frame} />
-      <Final frame={frame} />
+      <Subtitles ep={ep} frame={realFrame} />
+      <Final ep={ep} frame={realFrame - Math.round(ep.phases[4] * FPS)} />
 
       {/* Audio */}
-      <Audio
-        src={staticFile(MUSIC)}
-        volume={(f) => interpolate(f, [0, 12, TOTAL - 25, TOTAL], [0, 0.9, 0.9, 0], clamp)}
-      />
-      <Sequence from={SFX_THUD.at} durationInFrames={FPS * 3}>
-        <Audio src={staticFile(SFX_THUD.file)} volume={0.85} />
-      </Sequence>
-      <Sequence from={SFX_BURST.at} durationInFrames={FPS * 5}>
-        <Audio src={staticFile(SFX_BURST.file)} volume={0.8} />
-      </Sequence>
+      {ep.music && (
+        <Audio
+          src={staticFile(ep.music.file)}
+          volume={(f) => interpolate(f, [0, 12, total - 25, total], [0, ep.music!.volume, ep.music!.volume, 0], clamp)}
+        />
+      )}
+      {ep.ambience && (
+        <Audio
+          src={staticFile(ep.ambience.file)}
+          loop
+          volume={(f) => interpolate(f, [0, 20, total - 30, total], [0, ep.ambience!.volume, ep.ambience!.volume, 0], clamp)}
+        />
+      )}
+      {ep.voices.map((v) => (
+        <Sequence key={v.file} from={Math.round(v.at * FPS)} layout="none">
+          <Audio src={staticFile(v.file)} />
+        </Sequence>
+      ))}
+      {ep.sfx.map((x) => (
+        <Sequence
+          key={x.file}
+          from={Math.max(0, Math.round(fromStory(ep, FPS, x.storyFrame) - x.lead * FPS))}
+          durationInFrames={FPS * 5}
+          layout="none"
+        >
+          <Audio src={staticFile(x.file)} volume={x.volume} />
+        </Sequence>
+      ))}
     </AbsoluteFill>
   );
 };
@@ -142,45 +156,48 @@ const Doubt: React.FC<{ frame: number; head: [number, number] }> = ({ frame, hea
   );
 };
 
-const Subtitles: React.FC<{ frame: number }> = ({ frame }) => {
+const Subtitles: React.FC<{ ep: Episode; frame: number }> = ({ ep, frame }) => {
   const sec = frame / FPS;
-  const cur = SUBTITLES.find(([a, b]) => sec >= a - 0.3 && sec <= b + 0.3);
+  const cur = ep.subtitles.find(({ from, to }) => sec >= from - 0.25 && sec <= to + 0.25);
   if (!cur) return null;
-  const [a, b, text] = cur;
-  const o = interpolate(sec, [a - 0.3, a, b, b + 0.3], [0, 1, 1, 0], clamp);
+  const o = interpolate(sec, [cur.from - 0.25, cur.from, cur.to, cur.to + 0.25], [0, 1, 1, 0], clamp);
   return (
     <div
       style={{
         position: "absolute",
         top: 1430,
-        left: 90,
-        right: 90,
+        left: 80,
+        right: 80,
         textAlign: "center",
         fontFamily: FONT,
-        fontSize: 56,
-        fontWeight: 700,
-        lineHeight: 1.25,
         color: INK,
         opacity: o,
         transform: `translateY(${(1 - o) * 18}px)`,
       }}
     >
-      {text}
+      <div style={{ fontSize: 56, fontWeight: 700, lineHeight: 1.25 }}>{cur.text}</div>
+      {cur.note && (
+        <div style={{ marginTop: 14, fontSize: 34, fontWeight: 600, color: "#b26a00" }}>({cur.note})</div>
+      )}
     </div>
   );
 };
 
-// 26–30 s: "Bir qadam — yangi dunyo" + kuchli CTA
-const Final: React.FC<{ frame: number }> = ({ frame }) => {
+// Final: sarlavha yoki oyat + kuchli CTA
+const Final: React.FC<{ ep: Episode; frame: number }> = ({ ep, frame: f }) => {
   const { fps } = useVideoConfig();
-  const f = frame - T.final[0];
   if (f < 0) return null;
+  const F = ep.final;
+  const ctaAt = Math.round((F.ctaAt ?? 1.0) * fps);
+  const subAt = Math.round((F.subAt ?? 1.7) * fps);
   const l1 = spring({ frame: f, fps, config: { damping: 13 } });
   const l2 = spring({ frame: f - 8, fps, config: { damping: 13 } });
+  const l3 = spring({ frame: f - 16, fps, config: { damping: 14 } });
   const underline = interpolate(f, [16, 34], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const btn = spring({ frame: f - 30, fps, config: { damping: 10, stiffness: 160 } });
-  const pulse = f > 50 ? 1 + 0.045 * Math.sin((f - 50) / 4.5) : 1;
-  const sub = interpolate(f, [52, 66], [0, 1], clamp);
+  const btn = spring({ frame: f - ctaAt, fps, config: { damping: 10, stiffness: 160 } });
+  const pulse = f > ctaAt + 20 ? 1 + 0.045 * Math.sin((f - ctaAt - 20) / 4.5) : 1;
+  const sub = interpolate(f, [subAt, subAt + 14], [0, 1], clamp);
+  const pop = (s: number) => ({ opacity: s, transform: `scale(${interpolate(s, [0, 1], [0.7, 1])})` });
 
   const title: React.CSSProperties = {
     fontFamily: FONT,
@@ -193,19 +210,45 @@ const Final: React.FC<{ frame: number }> = ({ frame }) => {
 
   return (
     <AbsoluteFill>
-      <div style={{ position: "absolute", top: 200, width: "100%", textAlign: "center" }}>
-        <div style={{ ...title, opacity: l1, transform: `scale(${interpolate(l1, [0, 1], [0.7, 1])})` }}>
-          {FINAL_TITLE[0]}
-        </div>
-        <div style={{ ...title, opacity: l2, transform: `scale(${interpolate(l2, [0, 1], [0.7, 1])})` }}>
-          {FINAL_TITLE[1]}
-        </div>
+      <div style={{ position: "absolute", top: F.arabic ? 90 : 200, left: 50, right: 50, textAlign: "center" }}>
+        {F.title?.map((t, i) => (
+          <div key={i} style={{ ...title, ...pop(i === 0 ? l1 : l2) }}>
+            {t}
+          </div>
+        ))}
+        {F.arabic && (
+          <div
+            dir="rtl"
+            style={{
+              ...pop(l1),
+              fontFamily: "Amiri, serif",
+              fontWeight: 700,
+              fontSize: 80,
+              lineHeight: 1.6,
+              color: INK,
+            }}
+          >
+            {F.arabic.map((line, i) => (
+              <div key={i}>{line}</div>
+            ))}
+          </div>
+        )}
+        {F.translation && (
+          <div style={{ ...pop(l2), fontFamily: FONT, fontSize: 40, fontWeight: 700, lineHeight: 1.3, color: INK, marginTop: 6 }}>
+            «{F.translation}»
+          </div>
+        )}
+        {F.source && (
+          <div style={{ ...pop(l3), fontFamily: FONT, fontSize: 34, fontWeight: 600, color: "#b26a00", marginTop: 16 }}>
+            {F.source}
+          </div>
+        )}
         <div
           style={{
-            margin: "18px auto 0",
-            height: 14,
-            width: 560 * underline,
-            borderRadius: 7,
+            margin: "22px auto 0",
+            height: 12,
+            width: 520 * underline,
+            borderRadius: 6,
             background: `linear-gradient(90deg, ${FIRE[0]}, ${FIRE[2]})`,
           }}
         />
@@ -236,14 +279,12 @@ const Final: React.FC<{ frame: number }> = ({ frame }) => {
             transform: `scale(${interpolate(btn, [0, 1], [0.5, 1]) * pulse})`,
           }}
         >
-          {CTA} →
+          {F.cta} →
         </div>
-        <div style={{ fontFamily: FONT, fontSize: 44, fontWeight: 700, color: INK, opacity: sub }}>
-          {CTA_SUB}
+        <div style={{ fontFamily: FONT, fontSize: 44, fontWeight: 700, color: INK, opacity: sub, textAlign: "center", padding: "0 60px" }}>
+          {F.ctaSub}
         </div>
-        <div style={{ fontFamily: FONT, fontSize: 34, fontWeight: 600, color: "#666", opacity: sub }}>
-          {CTA_HINT}
-        </div>
+        <div style={{ fontFamily: FONT, fontSize: 34, fontWeight: 600, color: "#666", opacity: sub }}>{F.hint}</div>
       </div>
     </AbsoluteFill>
   );
