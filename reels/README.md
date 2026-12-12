@@ -1,4 +1,10 @@
-# Uz Reels — Remotion (15 s, 1080×1920, 30 fps)
+# Uz Reels — Remotion (1080×1920, 30 fps)
+
+Loyihada 2 ta video bor:
+- **MotivationReel** — 15 s, gradient fon, ovoz (pastda)
+- **StickmanLesson** — 30 s, stickman hayot-darsi ([pastga oʻting](#stickmanlesson--30-s-hayot-darsi))
+
+## MotivationReel — 15 s
 
 Oʻzbekcha, energik motivatsion Reels: gradient fon, ovoz, soʻzma-soʻz subtitr, fade va scale animatsiyalar.
 
@@ -40,14 +46,14 @@ Oʻz ovozingizni qoʻymoqchi boʻlsangiz, xuddi shu nomlar bilan almashtiring va
 
 ### 1-usul: bitta buyruq (tavsiya etiladi)
 ```bash
-npm run export          # yoki: bash scripts/export.sh
+npm run export          # yoki: bash scripts/export.sh MotivationReel
 ```
 Bu skript:
 1. Remotion bilan 450 ta PNG kadr chiqaradi → `out/frames/frame-000.png … frame-449.png`
 2. Ovozni alohida chiqaradi → `out/audio.wav`
-3. FFmpeg bilan yigʻadi → **`out/reel_final.mp4`**
+3. FFmpeg bilan yigʻadi → **`out/MotivationReel.mp4`**
 
-Tezroq variant (Remotion MP4 ni FFmpeg bilan qayta kodlash): `bash scripts/export.sh --fast`
+Tezroq variant (Remotion MP4 ni FFmpeg bilan qayta kodlash): `bash scripts/export.sh MotivationReel --fast`
 
 ### 2-usul: qoʻlda (Windows PowerShell / CMD da ham ishlaydi)
 ```bash
@@ -57,7 +63,7 @@ npx remotion render MotivationReel out/audio.wav --codec=wav
 ffmpeg -y -framerate 30 -i out/frames/frame-%03d.png -i out/audio.wav ^
   -c:v libx264 -profile:v high -level 4.1 -preset slow -crf 18 -pix_fmt yuv420p -g 60 ^
   -c:a aac -b:a 192k -ar 48000 -ac 2 -af "loudnorm=I=-14:TP=-1.5:LRA=11" ^
-  -shortest -movflags +faststart out/reel_final.mp4
+  -shortest -movflags +faststart out/MotivationReel.mp4
 ```
 (macOS/Linux da `^` oʻrniga `\` ishlating.)
 
@@ -75,11 +81,41 @@ ffmpeg -y -framerate 30 -i out/frames/frame-%03d.png -i out/audio.wav ^
 
 ### Tekshirish
 ```bash
-ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt:format=duration -of compact out/reel_final.mp4
+ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt:format=duration -of compact out/MotivationReel.mp4
 ```
 Kutilgan natija: `h264 1080x1920 30/1 yuv420p`, `aac`, `duration=15.000000`.
 
 ## Muammolar
 - **Chrome yuklab olinmayapti** (internet cheklangan): oʻzingizdagi Chrome/Chromium yoʻlini bering:
-  `REMOTION_BROWSER=/path/to/chrome bash scripts/export.sh`
+  `REMOTION_BROWSER=/path/to/chrome bash scripts/export.sh StickmanLesson`
 - **Shrift boshqacha koʻrinadi**: kompyuterga [Inter](https://rsms.me/inter/) shriftini oʻrnating yoki `fontFamily` ni oʻzgartiring.
+
+---
+
+## StickmanLesson — 30 s hayot-darsi
+
+Minimal qora chiziqli stickman, oq fon. Yagona rang — olov/nur (sariq-toʻq sariq).
+
+| Vaqt | Hikoya | Nima koʻrinadi |
+|------|--------|----------------|
+| 0–5 s | Ogʻir toshni koʻtarmoqchi | Toshga yuradi, choʻkib ushlaydi, zoʻriqib titraydi — tosh tushib ketadi (zarb ovozi) |
+| 5–12 s | Toʻxtaydi, ikkilanadi | Orqaga chekinadi, boshi egiladi, „?" belgisi; qoʻlini choʻzib-tortib oladi; kamera sekin yaqinlashadi |
+| 12–20 s | Birinchi qadam | Qaddini rostlaydi, **birinchi qadam** (yerda toʻlqin), toshni boshi uzra koʻtaradi |
+| 20–26 s | Olov/nur | Tosh yoriladi, ikkiga boʻlinadi, ichidan nur va olov uchqunlari otilib chiqadi |
+| 26–30 s | Final + CTA | „Bir qadam — yangi dunyo" + „Birinchi qadamni BUGUN qoʻying →" + „Oʻzingiz va atrofingizdagilar uchun" |
+
+**Audio** (`public/stickman/`, ElevenLabs):
+- `music.mp3` — 30 s motivatsion kinematik musiqa (vokalsiz): jim piano → yurak urishi kabi ritm → baraban va torli cholgʻular kulminatsiyasi → kuchli yakun
+- `thud.mp3` — tosh tushish zarbi, `burst.mp3` — yorilish va nur portlashi
+
+**Export:**
+```bash
+npm run export:stickman      # yoki: bash scripts/export.sh StickmanLesson
+```
+Natija: **`out/StickmanLesson.mp4`** (1080×1920, 30 fps, 30.0 s, H.264 + AAC, yuv420p).
+
+**Tahrirlash:**
+- `src/stickman/config.ts` — subtitrlar, final matni, CTA, ranglar, audio fayllar va SFX vaqtlari
+- `src/stickman/story.ts` — stickman harakati (kalit kadrlar). Har bir qator `[kadr, { oʻzgarishlar }]` — faqat oʻzgargan qismni yozasiz, qolgani oldingi kadrdan olinadi
+- `src/stickman/rig.ts` — skelet va IK (tizza/tirsak avtomatik bukiladi, oyoqlar yerda qoladi)
+- `src/stickman/Rock.tsx`, `Light.tsx`, `Figure.tsx` — tosh, nur/olov, stickman chizmasi
