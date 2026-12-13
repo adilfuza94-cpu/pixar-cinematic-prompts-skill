@@ -23,6 +23,7 @@ W, H, FPS = 1080, 1920, 30
 P = Path(sys.argv[1]).resolve()
 cfg = json.loads((P / (sys.argv[2] if len(sys.argv) > 2 else "edit.json")).read_text(encoding="utf-8"))
 shots, FD = cfg["shots"], cfg.get("fade", 0.25)
+CUT = 1 / FPS  # a hard cut is a one-frame xfade, so the timeline overlaps by one frame
 work = P / "output" / "_edit"; work.mkdir(parents=True, exist_ok=True)
 
 
@@ -57,21 +58,23 @@ for i, s in enumerate(shots):
              "-c:v", "libx264", "-crf", "17", str(out)])
     segs.append(out)
 
-# timeline: cuts butt-join, fades overlap by FD
-starts, t = [], 0.0
+# timeline on the frame grid: a cut overlaps one frame, a fade overlaps FD; offsets must not drift
+starts, f = [], 0
 for i, s in enumerate(shots):
-    if i and s.get("trans") == "fade":
-        t -= FD
-    starts.append(t); t += s["dur"]
-total = t
+    if i:
+        f -= round(FD * FPS) if s.get("trans") == "fade" else 1
+    starts.append(f / FPS); f += round(s["dur"] * FPS)
+total = f / FPS
 
 args = sum([["-i", str(x)] for x in segs], [])
-fc, prev = [], "[0:v]"
+# normalise timebase/fps first, otherwise xfade drops frames between segments
+fc = [f"[{i}:v]fps={FPS},settb=1/{FPS},setpts=PTS-STARTPTS[p{i}]" for i in range(len(segs))]
+prev = "[p0]"
 for i in range(1, len(segs)):
     if shots[i].get("trans") == "fade":
-        fc.append(f"{prev}[{i}:v]xfade=transition=fade:duration={FD}:offset={starts[i]:.3f}[x{i}]")
+        fc.append(f"{prev}[p{i}]xfade=transition=fade:duration={round(FD * FPS) / FPS:.4f}:offset={starts[i] - 0.001:.4f}[x{i}]")
     else:  # hard cut == zero-length transition
-        fc.append(f"{prev}[{i}:v]xfade=transition=fade:duration=0.034:offset={starts[i]:.3f}[x{i}]")
+        fc.append(f"{prev}[p{i}]xfade=transition=fade:duration={CUT:.4f}:offset={starts[i] - 0.001:.4f}[x{i}]")
     prev = f"[x{i}]"
 
 
