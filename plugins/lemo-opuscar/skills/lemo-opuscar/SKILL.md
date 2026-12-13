@@ -71,16 +71,15 @@ Full prompt patterns and examples: `references/motion.md`, `references/styles.md
 
 ## 5. Generate
 
-Use whatever generation tools the session has. With the ElevenLabs connector:
+**Never use ElevenLabs** (no ElevenLabs connector tools, no `studio.py voice`) — the user has ruled it out.
 
-1. `creative_create_flow` once; pass its `flow_id` to every call so assets connect.
-2. Character sheet → `creative_generate_image`. Pin the chosen take.
-3. Keyframes → `creative_edit_image` / `creative_generate_image` with the character sheet connected as reference (`connect_from`).
-4. Clips → `creative_generate_video` from each keyframe (image-to-video). **Confirm with the user before generating many or long clips** — it spends credits.
-5. Voice → `creative_list_voices`, pick a fitting voice (say which), `creative_generate_speech` per scene. Or `studio.py voice` with the user's API key.
-6. Poll `creative_get_flow_run_status` (wait `poll_after_seconds`); never re-call a generation to "retry".
+Default: deliver a **prompt pack** (`prompts.md`: character-sheet prompt, keyframe prompts, image-to-video prompts, negative prompt, shot list with camera moves) for the user to run in their own image/video tool, then assemble what they bring back (`images/NN.png`, `clips/*.mp4`). Use any other generation tool only if the user names it.
 
-Without generation tools: deliver the prompt pack (`prompts.md`) so the user can run it in their own tools, then assemble.
+1. Character sheet first; every keyframe uses it as reference.
+2. Image-to-video: one camera move per clip, strong and explicit (dolly-in to close-up, low-angle orbit, tilt down from window, crane up) — static clips read as "no movement".
+3. **Confirm with the user before anything that spends their credits.**
+
+Sound without ElevenLabs: user-supplied audio, or locally synthesized (`studio/tools/lullaby.py` for music; SFX built with ffmpeg/numpy). Voiceover only if the user provides a recording.
 
 Check every keyframe before animating: face, outfit, hands, colours match the bible. Regenerate only the failing shot.
 
@@ -99,6 +98,8 @@ python studio.py assemble <name>      # output/FINAL_REEL.mp4 (1080x1920, subtit
 ```
 
 Scene length follows its voiceover (+0.35 s). Clips override images; images get a slow Ken-Burns zoom.
+
+For dynamic edits (many short shots, several angles per clip) use `studio/tools/edit.py <project>` with `edit.json`: each shot picks a clip/image, in-point, duration, speed and a virtual camera `crop: [cx, cy, zoom_start, zoom_end]` for punch-in close-ups; hard cuts by default, `"trans": "fade"` for dissolves; SFX placed at absolute times. 2–3 angles per scene (wide → medium → close) keep a 20 s reel lively.
 
 ## 7. QA checklist (before delivering)
 
