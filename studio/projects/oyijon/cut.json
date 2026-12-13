@@ -1,0 +1,23 @@
+{
+  "total": 20,
+  "xfade": 0.4,
+  "zoom": 0.12,
+  "style": "outline",
+  "scenes": [
+    {"caption": "Ertalab…"},
+    {"caption": "O'yinda…"},
+    {"caption": "Arazlaganda ham…"},
+    {"caption": "Tunda…"},
+    {"caption": "Har bir bo'sa — «seni sevaman»"},
+    {"caption": "Bugun bolangizni o'pdingizmi?", "y": 560}
+  ],
+  "sfx": [
+    {"file": "sfx/k3.wav", "scene": 1, "at": 0.9, "gain": 0.8},
+    {"file": "sfx/k2.wav", "scene": 2, "at": 1.4},
+    {"file": "sfx/k4.wav", "scene": 3, "at": 0.45},
+    {"file": "sfx/k1.wav", "scene": 4, "at": 1.0, "gain": 0.7},
+    {"file": "sfx/k2.wav", "scene": 5, "at": 0.6},
+    {"file": "sfx/k3.wav", "scene": 5, "at": 1.7, "gain": 0.9},
+    {"file": "sfx/k4.wav", "scene": 6, "at": 1.3, "gain": 0.6}
+  ]
+}

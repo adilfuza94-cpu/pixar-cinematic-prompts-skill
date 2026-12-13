@@ -6,3 +6,4 @@ studio/projects/*/clips/
 __pycache__/
 studio/projects/*/music/
 studio/projects/*/*.mp3
+studio/projects/*/sfx/
