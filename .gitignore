@@ -4,3 +4,4 @@ studio/projects/*/voice/
 studio/projects/*/images/
 studio/projects/*/clips/
 __pycache__/
+studio/projects/*/ref/
