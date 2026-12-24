@@ -1,0 +1,118 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}svg{display:block}text{font-family:"Nunito","Poppins","DejaVu Sans",Arial,sans-serif;font-weight:800}</style></head><body><div id="r"></div>
+<script>
+const W=1080,H=1920,NAVY="#1f2f63",SKIN="#F7CBA6",RED="#e8404f";
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eo=x=>1-Math.pow(1-cl(x),3);
+const ob=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const pop=(t,t0,d=.45)=>t<t0?0:ob((t-t0)/d);
+const S=Math.sin;
+// ---------- characters
+function nurse(x,y,s,t,o={}){
+  const ph=o.ph||0, bob=S(t*3+ph)*6, tilt=(o.tilt||0)+S(t*2+ph)*2;
+  const blink=(Math.floor(t*10+ph*7)%38===0)?.1:1;
+  const cap=o.cap||"#3a3f8f";
+  let g=`<g transform="translate(${x} ${y+bob}) scale(${s}) rotate(${tilt})">`;
+  g+=`<path d="M-200 330 Q-180 150 0 150 Q180 150 200 330Z" fill="${o.scrub||NAVY}" stroke="#14204a" stroke-width="5"/>`;
+  g+=`<path d="M-60 150 L0 215 L60 150Z" fill="${SKIN}"/><rect x="-32" y="110" width="64" height="60" fill="#e8b48d"/>`;
+  g+=`<ellipse cx="0" cy="-10" rx="150" ry="160" fill="#3b2418"/>`;
+  g+=`<ellipse cx="0" cy="10" rx="136" ry="148" fill="${SKIN}" stroke="#b9805a" stroke-width="4"/>`;
+  g+=`<path d="M-148 0 Q-152 -178 0 -182 Q152 -178 148 0 Q104 -70 0 -76 Q-104 -70 -148 0Z" fill="${cap}"/>`;
+  [[-90,-110,"#ff7aa8"],[-30,-140,"#5fe0d0"],[40,-135,"#ffd34d"],[100,-100,"#ff7aa8"],[0,-100,"#ffd34d"],[-70,-65,"#5fe0d0"],[75,-70,"#5fe0d0"]].forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${p[2]}"/>`);
+  const ey=20;
+  if(o.closed){g+=`<path d="M-84 ${ey} Q-60 ${ey+22} -36 ${ey}M36 ${ey} Q60 ${ey+22} 84 ${ey}" fill="none" stroke="#2b1a12" stroke-width="8" stroke-linecap="round"/>`}
+  else{g+=`<g transform="translate(0 ${ey}) scale(1 ${blink})"><ellipse cx="-58" cy="0" rx="19" ry="26" fill="#2b1a12"/><ellipse cx="58" cy="0" rx="19" ry="26" fill="#2b1a12"/><circle cx="-52" cy="-9" r="7" fill="#fff"/><circle cx="64" cy="-9" r="7" fill="#fff"/></g>`}
+  g+=`<path d="M-90 -22 Q-60 -42 -30 -26M30 -26 Q60 -42 90 -22" fill="none" stroke="#2b1a12" stroke-width="7" stroke-linecap="round" transform="translate(0 ${o.brow||0})"/>`;
+  g+=`<ellipse cx="-92" cy="62" rx="26" ry="16" fill="#ff9aa2" opacity=".6"/><ellipse cx="92" cy="62" rx="26" ry="16" fill="#ff9aa2" opacity=".6"/>`;
+  if(o.mask==="up"){g+=`<path d="M-100 36 Q0 20 100 36 L84 110 Q0 150 -84 110Z" fill="#cfe9f7" stroke="#7fb6d6" stroke-width="5"/><path d="M-60 62 H60M-60 84 H60" stroke="#a9d1e8" stroke-width="5"/>`}
+  else{
+    if(o.mask==="down")g+=`<path d="M-90 128 Q0 190 90 128 L70 196 Q0 226 -70 196Z" fill="#cfe9f7" stroke="#7fb6d6" stroke-width="5"/>`;
+    g+=o.open?`<path d="M-34 84 Q0 138 34 84Z" fill="#8a2430"/>`:`<path d="M-40 86 Q0 118 40 86" fill="none" stroke="#a24a3a" stroke-width="8" stroke-linecap="round"/>`}
+  if(o.hand)g+=`<ellipse cx="-70" cy="170" rx="78" ry="52" fill="${SKIN}" stroke="#b9805a" stroke-width="4"/><path d="M-120 150 q16 -26 34 0M-86 140 q16 -26 34 0" fill="none" stroke="#b9805a" stroke-width="4"/>`;
+  if(o.wave){const a=S(t*14)*22;g+=`<g transform="translate(220 150) rotate(${a} 0 80)"><rect x="-26" y="0" width="52" height="86" rx="22" fill="${SKIN}" stroke="#b9805a" stroke-width="4"/><ellipse cx="0" cy="-26" rx="52" ry="48" fill="${SKIN}" stroke="#b9805a" stroke-width="4"/></g>`}
+  return g+"</g>";
+}
+function kid(x,y,s,t,col,o={}){
+  const b=S(t*9+(o.ph||0))*8;
+  return `<g transform="translate(${x} ${y+b}) scale(${s})"><rect x="-70" y="60" width="140" height="130" rx="40" fill="${col}" stroke="#222" stroke-width="5"/><circle cx="0" cy="0" r="82" fill="${SKIN}" stroke="#b9805a" stroke-width="4"/><path d="M-84 -10 Q-80 -92 0 -90 Q80 -92 84 -10 Q40 -50 0 -46 Q-40 -50 -84 -10Z" fill="${o.hair||'#3b2418'}"/><circle cx="-28" cy="0" r="12" fill="#2b1a12"/><circle cx="28" cy="0" r="12" fill="#2b1a12"/><path d="M-28 36 Q0 84 28 36Z" fill="#8a2430"/><ellipse cx="-52" cy="28" rx="14" ry="9" fill="#ff9aa2" opacity=".7"/><ellipse cx="52" cy="28" rx="14" ry="9" fill="#ff9aa2" opacity=".7"/></g>`}
+function hijab(x,y,s,t,col){
+  const b=S(t*7+1)*6;
+  return `<g transform="translate(${x} ${y+b}) scale(${s})"><path d="M-110 300 Q-110 110 0 100 Q110 110 110 300Z" fill="${col}" stroke="#222" stroke-width="5"/><path d="M-100 20 Q-100 -130 0 -130 Q100 -130 100 20 Q100 130 0 180 Q-100 130 -100 20Z" fill="${col}" stroke="#222" stroke-width="5"/><ellipse cx="0" cy="22" rx="62" ry="78" fill="${SKIN}"/><circle cx="-24" cy="10" r="9" fill="#2b1a12"/><circle cx="24" cy="10" r="9" fill="#2b1a12"/><path d="M-22 54 Q0 76 22 54Z" fill="#8a2430"/></g>`}
+// ---------- UI pieces
+function bubble(x,y,txt,t,t0,col="#fff",tc="#2b2b4a",fs=44,w){
+  const p=pop(t,t0,.4);if(p<=0)return"";w=w||(txt.length*fs*.58+60);
+  return `<g transform="translate(${x} ${y}) scale(${p})"><rect x="${-w/2}" y="-46" width="${w}" height="92" rx="40" fill="${col}" stroke="#fff" stroke-width="0"/><path d="M${-w/4} 44 l-14 36 l46 -36Z" fill="${col}"/><text x="0" y="16" text-anchor="middle" font-size="${fs}" fill="${tc}">${txt}</text></g>`}
+function badge(n,x,y,t,t0){const p=pop(t,t0,.5);return p<=0?"":`<g transform="translate(${x} ${y}) scale(${p})"><circle r="52" fill="#ff5b6e" stroke="#fff" stroke-width="7"/><text y="20" text-anchor="middle" font-size="62" fill="#fff">${n}</text></g>`}
+function handle(){return `<g><rect x="380" y="26" width="320" height="40" rx="20" fill="#fff" opacity=".92"/><text x="540" y="55" text-anchor="middle" font-size="22" fill="#3a3a55" style="font-weight:700">@dilfuza.medcreator</text></g>`}
+function caption(t,list,y,panel){
+  let cur=null;for(const c of list)if(t>=c[0]&&t<c[1])cur=c;if(!cur)return"";
+  const words=cur[2].split(" "),hi=cur[3]?cur[3].split(" "):[],fs=52;
+  const widths=words.map(w=>w.length*fs*.68+48);const gap=14;const tot=widths.reduce((a,b)=>a+b,0)+gap*(words.length-1);
+  let x=540-tot/2,out="";const age=t-cur[0];
+  words.forEach((w,i)=>{const sp=pop(age,i*.12,.3);const isH=hi.includes(w);
+    out+=`<g transform="translate(${x+widths[i]/2} ${y}) scale(${sp})"><rect x="${-widths[i]/2}" y="-42" width="${widths[i]}" height="84" rx="16" fill="${isH?'#fff':'#1d2a5c'}" stroke="${isH?'#e8404f':'none'}" stroke-width="0"/><text y="18" text-anchor="middle" font-size="${fs}" fill="${isH?'#e8404f':'#fff'}">${w}</text></g>`;x+=widths[i]+gap});
+  return out}
+function rays(t,c1,c2){let r="";for(let i=0;i<16;i++){const a=i*22.5+t*6;r+=`<path d="M540 760 L${540+2400*Math.cos((a-5)*Math.PI/180)} ${760+2400*Math.sin((a-5)*Math.PI/180)} L${540+2400*Math.cos((a+5)*Math.PI/180)} ${760+2400*Math.sin((a+5)*Math.PI/180)}Z" fill="${c2}"/>`}return `<rect width="${W}" height="${H}" fill="${c1}"/>`+r}
+// ---------- scenes
+function sceneIntro(t){
+  let s=rays(t,"#ffb7a6","#ffc9bb");
+  const tp=pop(t,.1,.5);
+  s+=`<g transform="translate(540 230) scale(${pop(t,.0,.4)})"><text text-anchor="middle" font-size="74" fill="${NAVY}">AGAR SIZ</text></g>`;
+  s+=`<g transform="translate(540 360) scale(${tp}) rotate(${S(t*4)*1.5})"><text text-anchor="middle" font-size="150" fill="${RED}" stroke="#fff" stroke-width="12" paint-order="stroke" style="font-weight:900">HAMSHIRA</text></g>`;
+  s+=`<g transform="translate(540 450) scale(${pop(t,.4,.4)})"><text text-anchor="middle" font-size="64" fill="${NAVY}">BO'LSANGIZ...</text></g>`;
+  const caps=["#3a3f8f","#7a3fa0","#2f7f8f","#3a3f8f","#a03f6a","#2f7f8f","#3a3f8f"];
+  const pos=[[260,980,.5],[540,960,.5],[820,980,.5],[400,1190,.5],[680,1190,.5],[250,1400,.5],[830,1400,.5]];
+  const order=[0,2,1,3,4,5,6];
+  order.forEach((k,j)=>{const p=pop(t,.6+j*.18,.5);if(p>0){const q=pos[k];s+=nurse(q[0],q[1]+(1-p)*80,q[2]*p*1.55,t,{cap:caps[k],ph:k,mask:"down",brow:0,tilt:(k%2?4:-4)})}});
+  s+=`<g transform="translate(540 1500)"><rect x="-220" y="-46" width="440" height="0" /></g>`;
+  for(let i=0;i<9;i++){const a=t*1.2+i*.7,px=100+i*110,py=1700-((t*140+i*190)%900);s+=`<path d="M${px} ${py} l14 -18 a14 14 0 0 1 -14 36 a14 14 0 0 1 -14 -36Z" fill="#ff5b6e" opacity="${.5+.4*S(a*3)}" transform="translate(0 0)"/>`}
+  s+=caption(t,[[0,1,"Agar siz hamshira","hamshira"],[1,2,"bo'lsangiz"],[2,3,"bularni juda yaxshi"],[3,4,"bilasiz!","bilasiz!"]],1730);
+  return s}
+function sceneNight(t,u){ // u=t-4
+  const alarm=cl((t-10.5)/1.5);const sh=alarm>0&&alarm<1?S(t*60)*8*(1-alarm):0;
+  const c1=alarm>0?"#5a2a6a":"#2a3d86",c2=alarm>0?"#3a1f55":"#1b2556";
+  let s=`<defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#gb)"/>`;
+  const z=1+u*.012;
+  s+=`<g transform="translate(${540+sh} ${900}) scale(${z}) translate(-540 -900)">`;
+  // window + moon
+  const mx=800,my=420;
+  s+=`<g transform="translate(${mx} ${my})"><rect x="-120" y="-130" width="240" height="260" rx="14" fill="#0e1635" stroke="#cdd6ff" stroke-width="10"/><path d="M0 -130 V130 M-120 0 H120" stroke="#cdd6ff" stroke-width="9"/><g transform="rotate(${S(t)*6})"><path d="M30 -70 a52 52 0 1 0 28 78 a40 40 0 0 1 -28 -78Z" fill="${alarm>0?'#ff7b8a':'#ffe48a'}"/></g></g>`;
+  for(let i=0;i<18;i++){const x=(i*173)%1080,y=(i*97)%520+60;s+=`<circle cx="${x}" cy="${y}" r="${2+i%3}" fill="#fff" opacity="${.3+.5*Math.abs(S(t*2+i))}"/>`}
+  // ward floor and beds
+  s+=`<rect y="1160" width="${W}" height="30" fill="#8a96d6" opacity=".6"/>`;
+  [[60,1130],[620,1130]].forEach((b,i)=>{s+=`<g transform="translate(${b[0]} ${b[1]})"><rect width="420" height="80" rx="20" fill="#4fd1c1" stroke="#2a8f84" stroke-width="5"/><rect x="10" y="-28" width="130" height="50" rx="22" fill="#fff"/><rect x="20" y="80" width="14" height="60" fill="#c8d0f0"/><rect x="386" y="80" width="14" height="60" fill="#c8d0f0"/></g>`});
+  // heartbeat monitors dots
+  for(let i=0;i<4;i++)s+=`<circle cx="${180+i*190}" cy="${760+S(t*2+i)*14}" r="26" fill="#ff6b8a" opacity=".35"/>`;
+  const nx=330+(alarm>0?alarm*60:0),ny=1010;
+  const mask=alarm>0.3?"up":"down";
+  s+=nurse(nx,ny,1.55*pop(t,4.1,.6),t,{hand:alarm===0,mask:mask,closed:alarm>0.3,wave:alarm>0.3,cap:"#3a3f8f",tilt:alarm>0?0:-6});
+  // bubble
+  if(alarm===0)s+=bubble(660,830,`"Bugun tinch ekan..."`,t,5.2,"#fff","#2b2b4a",46,560);
+  // rush: people
+  const ppl=[
+   [()=>kid(170,1010,1.25,t,"#8fd18c",{ph:0}),10.8],
+   [()=>kid(150,1330,1.2,t,"#ff7a72",{ph:2,hair:"#6a3b20"}),11.4],
+   [()=>hijab(960,1150,1.2,t,"#b54a6e"),12.0],
+   [()=>kid(900,820,.9,t,"#6fa8ff",{ph:4}),12.4]];
+  ppl.forEach(p=>{const pp=pop(t,p[1],.5);if(pp>0&&alarm>0)s+=`<g transform="scale(1)">${p[0]()}</g>`});
+  s+=bubble(250,810,"Hamshira!",t,10.9,"#ff5b6e","#fff",46,300);
+  s+=bubble(220,1120,"Dori!",t,11.5,"#ff5b6e","#fff",44,230);
+  s+=bubble(850,780,"Hamshira!",t,12.1,"#ff5b6e","#fff",46,300);
+  s+=bubble(780,1010,"Tomchi tugadi!",t,12.6,"#ff5b6e","#fff",42,380);
+  s+=`</g>`;
+  // top title + badge
+  const tt=eo((t-4.5)/.4);
+  s+=badge(1,120,170,t,4.0);
+  s+=`<g transform="translate(0 ${(1-tt)*-120})" opacity="${tt}"><text x="200" y="165" font-size="66" fill="#fff">Bu gapni aytish</text><text x="200" y="240" font-size="76" fill="#ffd34d">MUMKIN EMAS</text></g>`;
+  // lower panel
+  s+=`<rect y="1560" width="${W}" height="360" fill="${alarm>0?'#f6dbe8':'#e9eeff'}"/>`;
+  s+=caption(t,[[4,5,"Birinchi"],[5,7,"Navbatchilikda bugun"],[7,8,"tinch ekan deb","tinch"],[8,9,"aytish mumkin emas"],[9,11,"Aytdingizmi"],[11,13,"Besh daqiqada hamma"],[13,14.5,"chaqiradi","chaqiradi"]],1740);
+  return s}
+function frame(t){
+  let s="";
+  if(t<4)s=sceneIntro(t);else s=sceneNight(t,t-4);
+  // transition flash
+  if(t>3.85&&t<4.15)s+=`<rect width="${W}" height="${H}" fill="#fff" opacity="${1-Math.abs(t-4)/.15}"/>`;
+  s+=handle();
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`}
+window.render=t=>{document.getElementById("r").innerHTML=frame(t)};
+</script></body></html>
