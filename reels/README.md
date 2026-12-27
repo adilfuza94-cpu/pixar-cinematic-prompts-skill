@@ -1,10 +1,11 @@
 # Uz Reels — Remotion (1080×1920, 30 fps)
 
-Loyihada 4 ta video bor:
+Loyihada 5 ta video bor:
 - **MotivationReel** — 15 s, gradient fon, ovoz (pastda)
 - **StickmanLesson** — 30 s, stickman hayot-darsi ([pastga oʻting](#stickmanlesson--30-s-hayot-darsi))
 - **Islom01** — 39.5 s, islomiy maʼrifiy seriya, 1-qism ([pastga oʻting](#islomiy-stickman-seriyasi))
 - **Islom02** — 45.5 s, 2-qism: „Doimiy amal" (Tomchi toshni teshadi)
+- **Islom03** — 48.5 s, 3-qism: „Islom va zamon" (Qum soati, Asr surasi)
 
 ## MotivationReel — 15 s
 
@@ -117,7 +118,7 @@ npm run export:stickman      # yoki: bash scripts/export.sh StickmanLesson
 Natija: **`out/StickmanLesson.mp4`** (1080×1920, 30 fps, 30.0 s, H.264 + AAC, yuv420p).
 
 **Tahrirlash:**
-- `src/stickman/episodes.ts` — har bir qismning subtitrlari, ovozi, final matni, CTA va SFX
+- `src/stickman/episodes.ts` — har bir qismning subtitrlari (`loops` — soat chiqillashi kabi aylanib chalinadigan tovushlar), ovozi, final matni, CTA va SFX
 - `src/stickman/story.ts` — stickman harakati (kalit kadrlar). Har bir qator `[kadr, { oʻzgarishlar }]` — faqat oʻzgargan qismni yozasiz, qolgani oldingi kadrdan olinadi
 - `src/stickman/rig.ts` — skelet va IK (tizza/tirsak avtomatik bukiladi, oyoqlar yerda qoladi)
 - `src/stickman/Rock.tsx`, `Light.tsx`, `Figure.tsx` — tosh, nur/olov, stickman chizmasi
@@ -170,18 +171,35 @@ Hadis: «أَحَبُّ الْأَعْمَالِ إِلَى اللَّهِ أَ�
 npm run export:islom02     # -> out/Islom02.mp4
 ```
 
+### 3-qism — `Islom03` (48.5 s): „Islom va zamon"
+Hikoya — **„Qum soati"** (`src/stickman/stories/time.tsx`):
+| Vaqt | Nima boʻladi | Ovoz |
+|------|--------------|------|
+| 0–7 s | Telefonga tikilgan, bildirishnomalar otiladi; yonida qum soati, soat chiqillaydi | Bizning zamonda eng qimmat neʼmat — vaqt… |
+| 7–15.2 s | „Ekran vaqti: … 6 soat 45 daq" (qizaradi), stickman bukchayib boradi | Bir video… yana bittasi… Qum esa toʻxtamaydi. |
+| 15.2–26.2 s | **„Asr vaqti kirdi"** bildirishnomasi, „!", telefonni qoʻyib, qum soatiga boradi | Paygʻambarimiz (s.a.v.): «Ikki neʼmat… sogʻliq va boʻsh vaqt» |
+| 26.2–38.8 s | Qum soatini agʻdaradi → nur; **1. Iymon 2. Solih amal 3. Haqni tavsiya 4. Sabrni tavsiya** | Alloh Asr surasida zamonga qasam ichadi… |
+| 38.8–48.5 s | Asr surasi (arabcha + maʼnosi), CTA | Bugun ekran vaqtingizga qarang… |
+
+Manbalar: Asr surasi (103:1–3); hadis «نِعْمَتَانِ مَغْبُونٌ فِيهِمَا كَثِيرٌ مِنَ النَّاسِ: الصِّحَّةُ وَالْفَرَاغُ» — Imom Buxoriy rivoyati.
+
+```bash
+npm run export:islom03     # -> out/Islom03.mp4
+```
+
 ### Hikoyalar (stories)
 Har bir qism `story` maydonida hikoyani tanlaydi (`src/stickman/storyDef.ts`):
 - `ROCK_STORY` (`story.ts`) — ogʻir tosh: urinish → ikkilanish → birinchi qadam → nur
 - `DROP_STORY` (`stories/drop.tsx`) — tomchi: bir zarba → taslim → har kuni bir tomchi → nur
+- `TIME_STORY` (`stories/time.tsx`) — qum soati: telefon → ekran vaqti → „Asr vaqti" → qum soatini agʻdarish → nur
 
 Hikoya — kalit kadrlar + voqealar (zarba, chang, yoriq, nur) + qoʻshimcha chizmalar (`Back`, `Front`, `Overlay`).
 Yangi hikoya uchun `stories/` ga fayl qoʻshing.
 
 ### Yangi qism qoʻshish
-1. ElevenLabs'da 5 ta ovoz yarating (har bir faza uchun bittadan) → `public/islom/ep03/v1.mp3 … v5.mp3`
-2. `episodes.ts` da `ISLOM_03` yozing (`story` — qaysi hikoya): `phases` (ovoz uzunligiga qarab), `voices`, `subtitles`, `final`
-3. Shu fayl oxiridagi `EPISODES` roʻyxatiga `Islom03: ISLOM_03` qoʻshing
-4. `bash scripts/export.sh Islom03`
+1. ElevenLabs'da 5 ta ovoz yarating (har bir faza uchun bittadan) → `public/islom/ep04/v1.mp3 … v5.mp3`
+2. `episodes.ts` da `ISLOM_04` yozing (`story` — qaysi hikoya): `phases` (ovoz uzunligiga qarab), `voices`, `subtitles`, `final`
+3. Shu fayl oxiridagi `EPISODES` roʻyxatiga `Islom04: ISLOM_04` qoʻshing
+4. `bash scripts/export.sh Islom04`
 
 ⚠️ Oyat va hadis matnlari hamda ularning tarjimasini joylashdan oldin ishonchli manba yoki ustoz bilan tekshirib oling.

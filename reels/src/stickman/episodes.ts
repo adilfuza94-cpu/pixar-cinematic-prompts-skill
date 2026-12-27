@@ -1,5 +1,6 @@
 import { Episode } from "./episode";
 import { DROP_LANDS, DROP_STORY, SKY_DROP } from "./stories/drop";
+import { NOTES, NOTIFY_AT, TIME_STORY } from "./stories/time";
 
 // ── 0-qism: "Bir qadam — yangi dunyo" (motivatsion, musiqa bilan, ovozsiz) ──
 export const LESSON: Episode = {
@@ -143,9 +144,76 @@ export const ISLOM_02: Episode = {
   },
 };
 
+// ── Islomiy seriya, 3-qism: "Islom va zamon" (hikoya: Qum soati) ──
+// Asr surasi (103:1–3) va hadis: «نعمتان مغبون فيهما كثير من الناس: الصحة والفراغ» — Imom Buxoriy rivoyati.
+export const ISLOM_03: Episode = {
+  story: TIME_STORY,
+  phases: [0, 7.0, 15.2, 26.2, 38.8, 48.5],
+  voices: [
+    { file: "islom/ep03/v1.mp3", at: 0.4 },
+    { file: "islom/ep03/v2.mp3", at: 7.4 },
+    { file: "islom/ep03/v3.mp3", at: 16.6 },
+    { file: "islom/ep03/v4.mp3", at: 26.6 },
+    { file: "islom/ep03/v5.mp3", at: 39.8 },
+  ],
+  subtitles: [
+    { from: 0.48, to: 4.0, text: "Bizning zamonda eng qimmat neʼmat — vaqt." },
+    { from: 4.04, to: 6.6, text: "Lekin biz uni qayerga sarflayapmiz?" },
+    { from: 7.48, to: 10.2, text: "Bir video… yana bittasi…" },
+    { from: 10.44, to: 12.8, text: "Soatlar oʻtadi, kunlar oʻtadi." },
+    { from: 13.0, to: 14.7, text: "Qum esa toʻxtamaydi." },
+    { from: 16.68, to: 19.9, text: "Paygʻambarimiz (s.a.v.) aytganlar:" },
+    { from: 19.96, to: 23.55, text: "«Ikki neʼmat borki, koʻp odamlar ularda aldanadi:" },
+    { from: 23.6, to: 25.9, text: "sogʻliq va boʻsh vaqt.»", note: "Imom Buxoriy rivoyati" },
+    { from: 26.68, to: 29.6, text: "Alloh Asr surasida zamonga qasam ichadi:" },
+    { from: 29.72, to: 32.1, text: "albatta, inson ziyondadir." },
+    { from: 32.17, to: 35.0, text: "Faqat iymon keltirgan, solih amal qilgan," },
+    { from: 35.08, to: 38.9, text: "bir-biriga haqni va sabrni tavsiya qilganlar bundan mustasno.", note: "Asr surasi, 1–3-oyatlar" },
+  ],
+  ambience: { file: "islom/wind.mp3", volume: 0.25 },
+  loops: [{ file: "sfx/tick.mp3", from: 0, to: 16.1, volume: 0.35 }],
+  fx: true,
+  sfx: [
+    ...NOTES.map((n) => ({ file: "sfx/notify.mp3", storyFrame: n.at, lead: 0, volume: 0.22 })),
+    { file: "sfx/notify.mp3", storyFrame: NOTIFY_AT, lead: 0, volume: 0.8 }, // "Asr vaqti kirdi"
+    { file: "sfx/vibrate.mp3", storyFrame: NOTIFY_AT, lead: 0.03, volume: 0.55 },
+    { file: "sfx/step.mp3", storyFrame: 492, lead: 0.9, volume: 0.4 },
+    { file: "sfx/step.mp3", storyFrame: 520, lead: 0.9, volume: 0.4 },
+    { file: "sfx/flip.mp3", storyFrame: 600, lead: 0.72, volume: 0.7 }, // qum soatini agʻdarish
+    { file: "sfx/impact.mp3", storyFrame: 630, lead: 0.09, volume: 0.6 },
+    { file: "stickman/burst.mp3", storyFrame: 626, lead: 0.25, volume: 0.45 },
+    // 4 sifat chiqishi
+    { file: "sfx/pop.mp3", at: 32.6, lead: 0, volume: 0.45 },
+    { file: "sfx/pop.mp3", at: 33.72, lead: 0, volume: 0.45 },
+    { file: "sfx/pop.mp3", at: 35.68, lead: 0, volume: 0.45 },
+    { file: "sfx/pop.mp3", at: 36.31, lead: 0, volume: 0.45 },
+    // final
+    { file: "sfx/shimmer.mp3", at: 38.95, lead: 0.17, volume: 0.5 },
+    { file: "sfx/pop.mp3", at: 39.8, lead: 0, volume: 0.6 },
+  ],
+  heartbeat: { file: "sfx/heartbeat.mp3", at: 16.4, until: 21.0, volume: 0.35, beats: [0.01, 0.89, 1.9, 2.86, 3.57, 4.42] },
+  final: {
+    arabic: [
+      "وَالْعَصْرِ ﴿١﴾ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ ﴿٢﴾",
+      "إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ",
+      "وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ ﴿٣﴾",
+    ],
+    arabicSize: 50,
+    translation:
+      "Asrga (zamonga) qasamki, albatta, inson ziyondadir. Magar iymon keltirgan, solih amallar qilgan, bir-birlariga haqni va sabrni tavsiya qilganlar bundan mustasno.",
+    source: "Asr surasi, 1–3-oyatlar",
+    cta: "Bugun ekran vaqtingizga qarang",
+    ctaSub: "Bu vaqt meni Allohga yaqinlashtirdimi?",
+    hint: "Saqlang  •  Doʻstingizga yuboring",
+    ctaAt: 1.0,
+    subAt: 4.6,
+  },
+};
+
 // Barcha qismlar (ID -> Episode). Remotion props JSON boʻlgani uchun komponentga faqat ID uzatiladi.
 export const EPISODES: Record<string, Episode> = {
   StickmanLesson: LESSON, // 30 s, motivatsion
   Islom01: ISLOM_01, // ~40 s, "Qiyinchilik bilan birga osonlik bor"
   Islom02: ISLOM_02, // ~46 s, "Doimiy amal" (Tomchi)
+  Islom03: ISLOM_03, // ~49 s, "Islom va zamon" (Qum soati)
 };

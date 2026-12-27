@@ -12,6 +12,7 @@ export type Episode = {
   voices: { file: string; at: number }[]; // at = soniya
   music?: { file: string; volume: number };
   ambience?: { file: string; volume: number }; // fon tovushi (aylanib chalinadi)
+  loops?: { file: string; from: number; to: number; volume: number }[]; // vaqt oraligʻida aylanib chalinadigan tovush (soniya)
   // storyFrame — stickman harakatiga bogʻlangan (choʻzilsa ham mos keladi), at — aniq soniya.
   // lead — fayl boshidagi jimlik (tovush faylning shu soniyasidan boshlanadi).
   sfx: { file: string; storyFrame?: number; at?: number; lead: number; volume: number }[];
@@ -21,6 +22,7 @@ export type Episode = {
   final: {
     title?: string[]; // katta sarlavha qatorlari
     arabic?: string[]; // oyat/hadis arabcha matni (har bir element — alohida qator)
+    arabicSize?: number; // arabcha shrift oʻlchami (standart 64)
     translation?: string; // oʻzbekcha maʼnosi
     source?: string; // manba
     cta: string;

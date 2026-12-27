@@ -15,6 +15,7 @@ export type StoryDef = {
   step?: { at: number; x: number }; // "birinchi qadam" toʻlqini
   doubt?: [number, number]; // ikkilanish buluti
   sprout: { at: number; x: number }; // nihollar va oltin yer
+  hideRock?: boolean; // tosh oʻrniga boshqa rekvizit (masalan, qum soati)
   // Hikoyaga xos qoʻshimcha chizmalar (bolgʻa, tomchilar...) va ekran ustidagi matn (hisoblagich)
   Back?: React.FC<{ sf: number; sk: Skeleton }>;
   Front?: React.FC<{ sf: number; sk: Skeleton }>;

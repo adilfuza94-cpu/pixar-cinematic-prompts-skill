@@ -73,7 +73,7 @@ export const StickmanEpisode: React.FC<{ id: string }> = ({ id }) => {
           {ep.fx && st.step && <StepBurst sf={frame} at={st.step.at} x={st.step.x} />}
           {ep.fx && <Sprouts sf={frame} at={st.sprout.at} cx={st.sprout.x} />}
 
-          <Rock x={sk.rock[0]} y={sk.rock[1]} rot={sk.rock[2]} crack={crack} split={split} />
+          {!st.hideRock && <Rock x={sk.rock[0]} y={sk.rock[1]} rot={sk.rock[2]} crack={crack} split={split} />}
           {Back && <Back sf={frame} sk={sk} />}
           {ep.fx && st.dust.map((d) => <Dust key={d.at} sf={frame} at={d.at} x={d.x} spread={d.spread} n={d.n} />)}
           <Figure s={sk} glow={glow} />
@@ -116,6 +116,18 @@ export const StickmanEpisode: React.FC<{ id: string }> = ({ id }) => {
           volume={(f) => interpolate(f, [0, 20, total - 30, total], [0, ep.ambience!.volume, ep.ambience!.volume, 0], clamp)}
         />
       )}
+      {ep.loops?.map((l, i) => {
+        const dur = Math.round((l.to - l.from) * FPS);
+        return (
+          <Sequence key={`loop${i}`} from={Math.round(l.from * FPS)} durationInFrames={dur} layout="none">
+            <Audio
+              src={staticFile(l.file)}
+              loop
+              volume={(f) => interpolate(f, [0, 10, dur - 12, dur], [0, l.volume, l.volume, 0], clamp)}
+            />
+          </Sequence>
+        );
+      })}
       {ep.voices.map((v) => (
         <Sequence key={v.file} from={Math.round(v.at * FPS)} layout="none">
           <Audio src={staticFile(v.file)} />
@@ -256,7 +268,7 @@ const Final: React.FC<{ ep: Episode; frame: number }> = ({ ep, frame: f }) => {
           </div>
         ))}
         {F.arabic && (
-          <div dir="rtl" style={{ fontFamily: "Amiri, serif", fontWeight: 700, fontSize: 64, lineHeight: 1.65, color: INK }}>
+          <div dir="rtl" style={{ fontFamily: "Amiri, serif", fontWeight: 700, fontSize: F.arabicSize ?? 64, lineHeight: 1.65, color: INK }}>
             {F.arabic.map((line, i) => {
               // har bir qator oʻngdan chapga "yozilib" chiqadi
               const r = interpolate(f, [4 + i * 16, 4 + i * 16 + 24], [0, 1], { ...clamp, easing: Easing.inOut(Easing.cubic) });
